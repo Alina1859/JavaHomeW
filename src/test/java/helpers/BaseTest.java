@@ -15,7 +15,7 @@ import static com.codeborne.selenide.WebDriverRunner.hasWebDriverStarted;
 
 public class BaseTest {
 
-    private static final String STAGE_REMOTE = "https://user1:1234@selenoid.qa.guru/wd/hub";
+    private static final String DEFAULT_SELENOID_URL = "https://selenoid.qa.guru/wd/hub";
 
     @BeforeAll
     static void setUpAll() {
@@ -34,7 +34,7 @@ public class BaseTest {
                 Configuration.browserVersion = "";
             }
             case "stage", "prod" -> {
-                Configuration.remote = System.getProperty("remote", STAGE_REMOTE);
+                Configuration.remote = System.getProperty("remote", DEFAULT_SELENOID_URL);
                 Configuration.browserVersion = System.getProperty("browserVersion", "157.0");
 
                 ChromeOptions chromeOptions = new ChromeOptions();

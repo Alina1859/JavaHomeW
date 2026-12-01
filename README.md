@@ -50,7 +50,9 @@
 - _browserSize (размер окна браузера, по умолчанию 1920x1080)_
 - _headless (без открытия браузера, по умолчанию false)_
 - _baseUrl (адрес тестируемого веб-сайта, по умолчанию https://kvality.io)_
-- _remote (логин, пароль и адрес удаленного сервера Selenoid)_
+- _remote (хост удалённого сервера Selenoid, например selenoid.qa.guru)_
+
+Логин и пароль Selenoid подставляются в команду запуска Gradle, а не в параметры сборки.
 
 ## Запуск из терминала
 
@@ -72,7 +74,7 @@ clean test
 "-DbrowserSize=${browserSize}"
 "-Dheadless=${headless}"
 "-DbaseUrl=${baseUrl}"
-"-Dremote=${remote}"
+"-Dremote=https://LOGIN:PASSWORD@${remote}/wd/hub"
 ```
 
 ---

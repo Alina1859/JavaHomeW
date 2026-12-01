@@ -19,8 +19,7 @@ public class ShouldFailTest extends BaseTest {
         step("Открываем раздел «Заявки»", () ->
                 leadsPage.open().openApplications());
 
-        step("Вводим в поиск несуществующее значение", () ->
-                leadsPage.searchFor(NON_EXISTING_SEARCH_VALUE));
+        leadsPage.searchFor(NON_EXISTING_SEARCH_VALUE);
 
         step("Проверяем заведомо неверный текст заглушки", () ->
                 leadsPage.checkNoResultsTitle(WRONG_NO_RESULTS_TITLE));

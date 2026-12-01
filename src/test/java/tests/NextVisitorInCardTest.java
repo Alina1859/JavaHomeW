@@ -22,7 +22,7 @@ public class NextVisitorInCardTest extends BaseTest {
                 visitorsPage.openFirstVisitor()
                         .checkVisitorCard(visitorsPage.getFirstVisitorCity(), visitorsPage.getFirstVisitorLastVisit()));
 
-        step("Переходим к следующему посетителю", visitorsPage::nextVisitor);
+        visitorsPage.nextVisitor();
 
         step("Проверяем результат", () ->
                 visitorsPage.checkVisitorCard(visitorsPage.getSecondVisitorCity(), visitorsPage.getSecondVisitorLastVisit()));

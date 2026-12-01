@@ -22,7 +22,6 @@ public class FindVisitorsByComputerTest extends BaseTest {
         step("Включаем в фильтре «Устройство» значение «Компьютер»", () ->
                 visitorsPage.openDeviceFilter().selectDesktop().closeFilters());
 
-        step("Проверяем результат", () ->
-                visitorsPage.checkVisitorsHaveDevice(DEVICE_COMPUTER));
+        visitorsPage.checkVisitorsHaveDevice(DEVICE_COMPUTER);
     }
 }

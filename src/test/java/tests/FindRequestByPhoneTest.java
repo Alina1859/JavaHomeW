@@ -18,8 +18,8 @@ public class FindRequestByPhoneTest extends BaseTest {
         step("Открываем раздел «Заявки»", () ->
                 leadsPage.open().openApplications());
 
-        step("Вводим в поиск телефон первой заявки", leadsPage::searchByFirstRequestPhone);
+        leadsPage.searchByFirstRequestPhone();
 
-        step("Проверяем результат", leadsPage::checkFirstRequestIsFound);
+        leadsPage.checkFirstRequestIsFound();
     }
 }

@@ -18,7 +18,7 @@ public class OpenVisitorsInfoTest extends BaseTest {
         step("Открываем раздел «Посетители»", () ->
                 visitorsPage.open().openVisitors());
 
-        step("Открываем карточку второго посетителя в списке", visitorsPage::openSecondVisitor);
+        visitorsPage.openSecondVisitor();
 
         step("Проверяем результат", () ->
                 visitorsPage.checkVisitorCardTitle()

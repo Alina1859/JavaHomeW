@@ -19,9 +19,8 @@ public class FindNotExistingRequestTest extends BaseTest {
         step("Открываем раздел «Заявки»", () ->
                 leadsPage.open().openApplications());
 
-        step("Вводим в поиск несуществующее значение", () ->
-                leadsPage.searchFor(NON_EXISTING_SEARCH_VALUE));
+        leadsPage.searchFor(NON_EXISTING_SEARCH_VALUE);
 
-        step("Проверяем результат", leadsPage::checkNoResults);
+        leadsPage.checkNoResults();
     }
 }
