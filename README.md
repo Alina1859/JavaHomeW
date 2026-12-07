@@ -1,136 +1,82 @@
-# Проект по автоматизации тестирования для сервиса Kvality
+# JavaHomeW — API-тесты Book Club
 
-> Kvality — AI-квалификация лидов без CRM прямо в Telegram: AI анализирует заявки, менеджер подтверждает качество лида в Telegram, а Kvality передаёт вердикты и результаты квалификации в Яндекс Метрику для обучения рекламы.
+Автоматические API-тесты для сервиса [book-club.qa.guru](https://book-club.qa.guru/api/v1/docs/swagger/): регистрация пользователей и вход по логину и паролю.
 
-## Содержание:
+## Стек
 
----
+- Java 17+
+- Gradle 9 (wrapper)
+- JUnit 5 — запуск тестов
+- RestAssured 6.3.0 — HTTP-запросы и проверки ответов
+- json-schema-validator 6.3.0 — проверка ответа по JSON-схеме
+- Hamcrest 3.0 и AssertJ 3.27.7 — проверки значений
+- Datafaker 2.7.0 — генерация тестовых данных
+- Jackson 3.1.0 — сериализация моделей в JSON
+- Allure — отчёты
 
-- [Технологии и инструменты](#технологии-и-инструменты)
-- [Примеры автоматизированных тест-кейсов](#примеры-автоматизированных-тест-кейсов)
-- [Сборка в Jenkins](#сборка-в-jenkins)
-- [Запуск из терминала](#запуск-из-терминала)
-- [Allure отчет](#allure-отчет)
-- [Интеграция с Allure TestOps](#интеграция-с-allure-testops)
-- [Интеграция с Jira](#интеграция-с-jira)
-- [Уведомление в Telegram при помощи бота](#уведомление-в-telegram-при-помощи-бота)
-- [Примеры видео выполнения тестов на Selenoid](#примеры-видео-выполнения-тестов-на-selenoid)
+## Структура
 
----
+```
+src/test/java
+├── helpers
+│   ├── BaseTest.java      базовый класс: baseURI = https://book-club.qa.guru, случайные username и password перед каждым тестом
+│   └── DataTest.java      тестовые константы (логин, неверный пароль, тексты ошибок, префикс токена, регулярка IP)
+├── models
+│   ├── clubs
+│   │   ├── ClubModel.java              клуб
+│   │   ├── ClubReviewModel.java        отзыв на клуб
+│   │   ├── ClubReviewUserModel.java    автор отзыва
+│   │   └── ClubsListResponseModel.java пагинированный список клубов
+│   ├── login
+│   │   ├── LoginBodyModel.java                  тело запроса входа
+│   │   ├── LoginResponseModel.java              ответ входа: access, refresh
+│   │   └── WrongCredentialsLoginResponseModel.java ответ на неверные данные: detail
+│   ├── logout
+│   │   └── LogoutBodyModel.java        тело запроса выхода: refresh
+│   └── registration
+│       ├── RegistrationBodyModel.java           тело запроса регистрации
+│       ├── SuccessfulRegistrationResponseModel.java ответ регистрации (201)
+│       └── ExistingUserResponseModel.java       ответ на повторную регистрацию (400)
+├── tests
+│   ├── RegistrationTests.java   регистрация и повторная регистрация
+│   └── LoginTests.java          вход и неверные данные для входа
+src/test/resources/schemas
+├── clubs/clubs_list_response_schema.json
+├── login
+│   ├── successful_login_response_schema.json
+│   └── wrong_credentials_login_response_schema.json
+└── registration
+    ├── successful_registration_response_schema.json
+    └── existing_user_registration_response_schema.json
+```
 
-## Технологии и инструменты:
+Путь `/api/v1` задаётся в каждом запросе через `.basePath("/api/v1")`, а `BaseTest` задаёт только хост.
 
-<img src="images/logo/Intelij_IDEA.svg" width="40" height="40" alt="IDEA"/> <img src="images/logo/Java.svg" width="40" height="40" alt="Java"/> <img src="images/logo/Github.svg" width="40" height="40" alt="GitHub"/> <img src="images/logo/JUnit5.svg" width="40" height="40" alt="JUnit 5"/> <img src="images/logo/Gradle.svg" width="40" height="40" alt="Gradle"/> <img src="images/logo/Selenide.svg" width="40" height="40" alt="Selenide"/> <img src="images/logo/Selenoid.svg" width="40" height="40" alt="Selenoid"/> <img src="images/logo/Allure.svg" width="40" height="40" alt="Allure"/> <img src="images/logo/Allure2.svg" width="40" height="40" alt="Allure TestOps"/> <img src="images/logo/Jenkins.svg" width="40" height="40" alt="Jenkins"/> <img src="images/logo/Jira.svg" width="40" height="40" alt="Jira"/>
+## Тесты
 
----
+- `RegistrationTests.successfulRegistrationTest` — регистрирует пользователя со случайными данными, ожидает 201, проверяет схему ответа и поля `id`, `username`, `firstName`, `lastName`, `email`, `remoteAddr`.
+- `RegistrationTests.existingUserWrongRegistrationTest` — регистрирует пользователя дважды, второй раз ожидает 400, проверяет схему ответа и сообщение о том, что пользователь уже существует.
+- `LoginTests.successfulLoginTest` — регистрирует пользователя, входит с его логином и паролем, проверяет схему ответа и формат токенов `access` и `refresh`.
+- `LoginTests.wrongCredentialsLoginTest` — входит с неверным паролем, ожидает 401, проверяет схему ответа и сообщение `Invalid username or password.`.
 
-## Примеры автоматизированных тест-кейсов:
+## Запуск
 
----
-
-- ✓ _Поиск заявки по телефону из списка_
-- ✓ _Поиск по несуществующему значению показывает заглушку «Заявки не найдены»_
-- ✓ _Клик по посетителю в списке открывает его карточку_
-- ✓ _Фильтр «Устройство: Компьютер» оставляет в списке только посетителей с компьютера_
-- ✓ _Кнопка «Следующий посетитель» открывает карточку следующего посетителя из списка_
-
----
-
-## Сборка в Jenkins
-
----
-
-![Сборка в Jenkins](images/screen/jenkins_build.png)
-
-### Параметры сборки в Jenkins:
-
-- _ENV (окружение: local, stage или prod, по умолчанию local)_
-- _browser (браузер, по умолчанию chrome)_
-- _browserVersion (версия браузера, по умолчанию 157.0)_
-- _browserSize (размер окна браузера, по умолчанию 1920x1080)_
-- _headless (без открытия браузера, по умолчанию false)_
-- _baseUrl (адрес тестируемого веб-сайта, по умолчанию https://kvality.io)_
-- _remote (хост удалённого сервера Selenoid, например selenoid.qa.guru)_
-
-Логин и пароль Selenoid подставляются в команду запуска Gradle, а не в параметры сборки.
-
-## Запуск из терминала
-
----
-
-___Локальный запуск:___
+Все тесты:
 
 ```
 ./gradlew clean test
 ```
 
-___Удалённый запуск через Jenkins:___
+Один класс:
 
 ```
-clean test
-"-DENV=${ENV}"
-"-Dbrowser=${browser}"
-"-DbrowserVersion=${browserVersion}"
-"-DbrowserSize=${browserSize}"
-"-Dheadless=${headless}"
-"-DbaseUrl=${baseUrl}"
-"-Dremote=https://LOGIN:PASSWORD@${remote}/wd/hub"
+./gradlew test --tests tests.RegistrationTests
 ```
 
----
+Тесты ходят в реальный сервис. Каждый запуск `RegistrationTests` создаёт нового пользователя на `book-club.qa.guru`.
 
-## Allure отчет
+## Запуск в Jenkins
 
----
+Job запускает `clean test` через Invoke Gradle. Тесты API не используют Selenoid, поэтому параметры Selenoid для них не нужны.
 
-[Отчёт последней сборки в Jenkins](https://jenkins.qa.guru/view/java_students/job/kvality-tests/12/allure/)
-
-### Основная страница отчёта
-
-![Allure Overview](images/screen/allure_overview.png)
-
-### Тест-кейсы
-
-![Allure Tests](images/screen/allure_tests.png)
-
-### Графики
-
-![Allure Graphs: Status, Severity](images/screen/allure_graphs_status.png)
-![Allure Graphs: Duration, Duration trend](images/screen/allure_graphs_duration.png)
-![Allure Graphs: Retries trend, Categories trend](images/screen/allure_graphs_trends.png)
-
----
-
-## Интеграция с Allure TestOps
-
----
-
-[Запуск тестов в Allure TestOps](https://allure.qa.guru/launch/57546)
-
-### Allure TestOps Dashboard
-
-![Allure TestOps Dashboard](images/screen/testops_dashboard.png)
-
----
-
-## Интеграция с Jira
-
----
-
-![Jira](images/screen/jira.png)
-
----
-
-## Уведомление в Telegram при помощи бота
-
----
-
-![Telegram](images/screen/telegram.png)
-
----
-
-## Примеры видео выполнения тестов на Selenoid
-
----
-
-![Selenoid Video](images/video/selenoid.gif)
+Тестовые логин и пароль из `DataTest` лежат в репозитории. Если понадобится отдельный тестовый пользователь, его лучше передавать через параметры сборки или переменные окружения.

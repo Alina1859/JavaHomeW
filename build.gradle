@@ -12,12 +12,22 @@ def allureVersion = "2.32.0"
 def allureAdapterVersion = "3.1.1"
 def junitVersion = "5.11.4"
 def slf4jVersion = "2.0.13"
+def datafakerVersion = "2.7.0"
+def restAssuredVersion = "6.3.0"
+def hamcrestVersion = "3.0"
+def assertjVersion = "3.27.7"
 
 dependencies {
     testImplementation(
             "com.codeborne:selenide:$selenideVersion",
             "org.junit.jupiter:junit-jupiter:$junitVersion",
-            "org.slf4j:slf4j-simple:$slf4jVersion")
+            "org.slf4j:slf4j-simple:$slf4jVersion",
+            "net.datafaker:datafaker:$datafakerVersion",
+            "io.rest-assured:rest-assured:$restAssuredVersion",
+            "io.rest-assured:json-schema-validator:$restAssuredVersion",
+            "org.hamcrest:hamcrest:$hamcrestVersion",
+            "org.assertj:assertj-core:$assertjVersion",
+            "tools.jackson.core:jackson-databind:3.1.0")
     testImplementation "io.qameta.allure:allure-selenide:$allureAdapterVersion"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
