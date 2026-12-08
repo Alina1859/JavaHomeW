@@ -1,82 +1,56 @@
-# JavaHomeW — API-тесты Book Club
+# Book Club · API-тесты
 
-Автоматические API-тесты для сервиса [book-club.qa.guru](https://book-club.qa.guru/api/v1/docs/swagger/): регистрация пользователей и вход по логину и паролю.
+Автотесты на Java для учебного сервиса Book Club. Десять сценариев проверяют регистрацию, вход, выход и обновление профиля пользователя. [Swagger API](https://book-club.qa.guru/api/v1/docs/swagger/)
 
-## Стек
+## Быстрый старт
 
-- Java 17+
-- Gradle 9 (wrapper)
-- JUnit 5 — запуск тестов
-- RestAssured 6.3.0 — HTTP-запросы и проверки ответов
-- json-schema-validator 6.3.0 — проверка ответа по JSON-схеме
-- Hamcrest 3.0 и AssertJ 3.27.7 — проверки значений
-- Datafaker 2.7.0 — генерация тестовых данных
-- Jackson 3.1.0 — сериализация моделей в JSON
-- Allure — отчёты
+Из корня проекта запустите весь набор через Gradle Wrapper. Для запуска нужен доступ к учебному API. Сценарии регистрации создают пользователей на стенде.
 
-## Структура
-
-```
-src/test/java
-├── helpers
-│   ├── BaseTest.java      базовый класс: baseURI = https://book-club.qa.guru, случайные username и password перед каждым тестом
-│   └── DataTest.java      тестовые константы (логин, неверный пароль, тексты ошибок, префикс токена, регулярка IP)
-├── models
-│   ├── clubs
-│   │   ├── ClubModel.java              клуб
-│   │   ├── ClubReviewModel.java        отзыв на клуб
-│   │   ├── ClubReviewUserModel.java    автор отзыва
-│   │   └── ClubsListResponseModel.java пагинированный список клубов
-│   ├── login
-│   │   ├── LoginBodyModel.java                  тело запроса входа
-│   │   ├── LoginResponseModel.java              ответ входа: access, refresh
-│   │   └── WrongCredentialsLoginResponseModel.java ответ на неверные данные: detail
-│   ├── logout
-│   │   └── LogoutBodyModel.java        тело запроса выхода: refresh
-│   └── registration
-│       ├── RegistrationBodyModel.java           тело запроса регистрации
-│       ├── SuccessfulRegistrationResponseModel.java ответ регистрации (201)
-│       └── ExistingUserResponseModel.java       ответ на повторную регистрацию (400)
-├── tests
-│   ├── RegistrationTests.java   регистрация и повторная регистрация
-│   └── LoginTests.java          вход и неверные данные для входа
-src/test/resources/schemas
-├── clubs/clubs_list_response_schema.json
-├── login
-│   ├── successful_login_response_schema.json
-│   └── wrong_credentials_login_response_schema.json
-└── registration
-    ├── successful_registration_response_schema.json
-    └── existing_user_registration_response_schema.json
-```
-
-Путь `/api/v1` задаётся в каждом запросе через `.basePath("/api/v1")`, а `BaseTest` задаёт только хост.
-
-## Тесты
-
-- `RegistrationTests.successfulRegistrationTest` — регистрирует пользователя со случайными данными, ожидает 201, проверяет схему ответа и поля `id`, `username`, `firstName`, `lastName`, `email`, `remoteAddr`.
-- `RegistrationTests.existingUserWrongRegistrationTest` — регистрирует пользователя дважды, второй раз ожидает 400, проверяет схему ответа и сообщение о том, что пользователь уже существует.
-- `LoginTests.successfulLoginTest` — регистрирует пользователя, входит с его логином и паролем, проверяет схему ответа и формат токенов `access` и `refresh`.
-- `LoginTests.wrongCredentialsLoginTest` — входит с неверным паролем, ожидает 401, проверяет схему ответа и сообщение `Invalid username or password.`.
-
-## Запуск
-
-Все тесты:
-
-```
+```bash
 ./gradlew clean test
 ```
 
-Один класс:
+Чтобы запустить один сценарий, укажите класс и метод. Например, так можно проверить выход пользователя:
 
+```bash
+./gradlew test --tests tests.LogoutTests.successfulLogoutTest
 ```
-./gradlew test --tests tests.RegistrationTests
-```
 
-Тесты ходят в реальный сервис. Каждый запуск `RegistrationTests` создаёт нового пользователя на `book-club.qa.guru`.
+После запуска откройте `build/reports/tests/test/index.html`, чтобы посмотреть результат каждого теста.
 
-## Запуск в Jenkins
+## Что проверяется
 
-Job запускает `clean test` через Invoke Gradle. Тесты API не используют Selenoid, поэтому параметры Selenoid для них не нужны.
+Все пути в таблице указаны относительно `/api/v1/`.
 
-Тестовые логин и пароль из `DataTest` лежат в репозитории. Если понадобится отдельный тестовый пользователь, его лучше передавать через параметры сборки или переменные окружения.
+| Сценарий | Метод и путь | Что проверяет тест |
+| --- | --- | --- |
+| Регистрация | `POST users/register/` | `201`, JSON-схему и данные созданного пользователя |
+| Повторная регистрация | `POST users/register/` | `400` и сообщение о занятом имени |
+| Регистрация без имени пользователя | `POST users/register/` | `400` и ошибку обязательного поля `username` |
+| Вход | `POST auth/token/` | `200`, схему ответа и два разных токена — `access` и `refresh` |
+| Неверный пароль | `POST auth/token/` | `401` и текст ошибки в поле `detail` |
+| Вход без пароля | `POST auth/token/` | `400` и ошибку обязательного поля `password` |
+| Выход | `POST auth/logout/`, затем `POST auth/token/refresh/` | `200` при выходе и `401` при попытке использовать отозванный токен |
+| Выход без refresh-токена | `POST auth/logout/` | `400` и ошибку обязательного поля `refresh` |
+| Изменение имени | `PATCH users/me/`, затем `GET users/me/` | Оба запроса возвращают `200`, а профиль содержит новое имя |
+| Обновление с некорректным email | `PATCH users/me/` | `400` и сообщение об ошибке в поле `email` |
+
+## Как устроены тесты
+
+В [BaseTest](src/test/java/helpers/BaseTest.java) метод с `@BeforeEach` генерирует логин, пароль, имя и email перед каждым тестом. Теги JUnit определяют дополнительные шаги подготовки:
+
+- **`@Tag(REGISTER)`** регистрирует пользователя. В [LoginTests](src/test/java/tests/LoginTests.java) этого достаточно, чтобы проверить сам вход.
+- **`@Tag(REGISTER)` и `@Tag(LOGIN)`** сначала регистрируют пользователя, затем выполняют вход и сохраняют оба токена. [LogoutTests](src/test/java/tests/LogoutTests.java) использует refresh-токен для выхода, а [UpdateUserTests](src/test/java/tests/UpdateUserTests.java) передаёт access-токен при работе с профилем.
+
+| Где искать | Что внутри |
+| --- | --- |
+| [Тесты](src/test/java/tests) | Сценарии и проверки результата |
+| [Спецификации REST Assured](src/test/java/specs) | Настройки запросов и общие проверки ответов |
+| [Модели](src/test/java/models) | Java-модели для отправки и чтения JSON |
+| [JSON-схемы](src/test/resources/schemas) | Ожидаемая структура ответов API |
+
+## Инструменты и CI
+
+Тесты запускает JUnit 5. REST Assured отправляет запросы, Jackson преобразует модели в JSON, Hamcrest и AssertJ проверяют ответы. Datafaker генерирует тестовые данные, Allure собирает результаты. Версии зависимостей указаны в [build.gradle](build.gradle).
+
+В Jenkins для шага **Invoke Gradle** используется задача `clean test`.

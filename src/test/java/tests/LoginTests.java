@@ -1,52 +1,35 @@
 package tests;
 
 import helpers.BaseTest;
-import io.restassured.http.ContentType;
 import models.login.LoginBodyModel;
 import models.login.LoginResponseModel;
-import models.login.WrongCredentialsLoginResponseModel;
-import models.registration.RegistrationBodyModel;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static helpers.DataTest.*;
+import java.util.Map;
+
+import static helpers.DataTest.REQUIRED_FIELD_ERROR;
+import static helpers.DataTest.LOGIN_TOKEN_PREFIX;
 import static io.restassured.RestAssured.given;
-import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.hasItem;
+import static specs.BaseSpec.baseRequestSpec;
+import static specs.login.LoginSpec.*;
 
 public class LoginTests extends BaseTest {
 
     @Test
+    @Tag(REGISTER)
     public void successfulLoginTest() {
-
-        RegistrationBodyModel user = new RegistrationBodyModel(username, password);
-
-        given()
-                .log().all()
-                .contentType(ContentType.JSON)
-                .body(user)
-                .basePath("/api/v1")
-                .when()
-                .post("users/register/")
-                .then()
-                .log().all()
-                .statusCode(201);
 
         LoginBodyModel loginData = new LoginBodyModel(username, password);
 
-        LoginResponseModel loginResponse = given()
-                .log().all()
-                .contentType(ContentType.JSON)
+        LoginResponseModel loginResponse = given(baseRequestSpec)
                 .body(loginData)
-                .basePath("/api/v1")
                 .when()
                 .post("auth/token/")
                 .then()
-                .log().all()
-                .statusCode(200)
-                .body(matchesJsonSchemaInClasspath("schemas/login/successful_login_response_schema.json"))
-                .body("access", notNullValue())
-                .body("refresh", notNullValue())
+                .spec(successfulLoginResponseSpec)
                 .extract().as(LoginResponseModel.class);
 
         String actualAccess = loginResponse.access();
@@ -58,24 +41,26 @@ public class LoginTests extends BaseTest {
     }
 
     @Test
+    @Tag(REGISTER)
     public void wrongCredentialsLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel(LOGIN_USERNAME, LOGIN_WRONG_PASSWORD);
+        LoginBodyModel loginData = new LoginBodyModel(username, password + "-wrong");
 
-        WrongCredentialsLoginResponseModel loginResponse = given()
-                .log().all()
-                .contentType(ContentType.JSON)
+        given(baseRequestSpec)
                 .body(loginData)
-                .basePath("/api/v1")
                 .when()
                 .post("auth/token/")
                 .then()
-                .log().all()
-                .statusCode(401)
-                .body(matchesJsonSchemaInClasspath("schemas/login/wrong_credentials_login_response_schema.json"))
-                .extract().as(WrongCredentialsLoginResponseModel.class);
+                .spec(wrongCredentialsLoginResponseSpec);
+    }
 
-        String expectedDetailError = LOGIN_WRONG_CREDENTIALS_ERROR;
-        String actualDetailError = loginResponse.detail();
-        assertThat(actualDetailError).isEqualTo(expectedDetailError);
+    @Test
+    public void loginWithoutPasswordTest() {
+        given(baseRequestSpec)
+                .body(Map.of("username", username))
+                .when()
+                .post("auth/token/")
+                .then()
+                .statusCode(400)
+                .body("password", hasItem(REQUIRED_FIELD_ERROR));
     }
 }

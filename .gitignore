@@ -1,6 +1,8 @@
 # Ignore Gradle project-specific cache directory
 .gradle
 
+/gradle/wrapper/
+
 # Ignore Gradle build output directory
 build
 
@@ -18,3 +20,5 @@ allure-report
 
 # Ignore allure-notifications folder (real config with bot token, chart, jar)
 notifications/
+
+/AGENTS.md

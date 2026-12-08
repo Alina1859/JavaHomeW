@@ -2,9 +2,8 @@ package helpers;
 
 public class DataTest {
 
-    public static final String LOGIN_USERNAME = "user8";
-    public static final String LOGIN_PASSWORD = "user8";
-    public static final String LOGIN_WRONG_PASSWORD = "qaguru1234";
+    public static final String REQUIRED_FIELD_ERROR = "This field is required.";
+    public static final String INVALID_EMAIL_ERROR = "Enter a valid email address.";
 
     public static final String LOGIN_TOKEN_PREFIX = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
     public static final String LOGIN_WRONG_CREDENTIALS_ERROR = "Invalid username or password.";
