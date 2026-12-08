@@ -2,6 +2,7 @@ package tests;
 
 import helpers.BaseTest;
 import models.logout.LogoutBodyModel;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +17,7 @@ import static specs.logout.LogoutSpec.successfulLogoutResponseSpec;
 public class LogoutTests extends BaseTest {
 
     @Test
+    @DisplayName("После выхода refresh-токен больше не позволяет обновить сессию")
     @Tag(REGISTER)
     @Tag(LOGIN)
     public void successfulLogoutTest() {
@@ -37,6 +39,7 @@ public class LogoutTests extends BaseTest {
     }
 
     @Test
+    @DisplayName("При выходе без токена API указывает на обязательное поле refresh")
     public void logoutWithoutRefreshTokenTest() {
         given(baseRequestSpec)
                 .body(Map.of())

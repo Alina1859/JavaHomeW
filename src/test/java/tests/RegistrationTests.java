@@ -3,6 +3,7 @@ package tests;
 import helpers.BaseTest;
 import models.registration.SuccessfulRegistrationResponseModel;
 import models.registration.RegistrationBodyModel;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,7 @@ import static specs.registration.RegistrationSpec.*;
 public class RegistrationTests extends BaseTest {
 
     @Test
+    @DisplayName("При регистрации API возвращает данные созданного пользователя")
     public void successfulRegistrationTest() {
 
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
@@ -40,6 +42,7 @@ public class RegistrationTests extends BaseTest {
     }
 
     @Test
+    @DisplayName("Повторная регистрация с занятым именем возвращает ошибку 400")
     @Tag(REGISTER)
     public void existingUserWrongRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
@@ -53,6 +56,7 @@ public class RegistrationTests extends BaseTest {
     }
 
     @Test
+    @DisplayName("При регистрации без имени API указывает на обязательное поле username")
     public void registrationWithoutUsernameTest() {
         given(baseRequestSpec)
                 .body(Map.of("password", password))

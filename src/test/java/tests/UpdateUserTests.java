@@ -1,6 +1,7 @@
 package tests;
 
 import helpers.BaseTest;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import static specs.user.UpdateUserSpec.updatedProfileResponseSpec;
 public class UpdateUserTests extends BaseTest {
 
     @Test
+    @DisplayName("Новое имя сохраняется в профиле пользователя")
     @Tag(REGISTER)
     @Tag(LOGIN)
     public void updateFirstNameTest() {
@@ -34,6 +36,7 @@ public class UpdateUserTests extends BaseTest {
     }
 
     @Test
+    @DisplayName("При обновлении профиля API отклоняет некорректный email")
     @Tag(REGISTER)
     @Tag(LOGIN)
     public void updateUserWithInvalidEmailTest() {
