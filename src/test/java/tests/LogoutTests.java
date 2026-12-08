@@ -9,7 +9,7 @@ import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static specs.BaseSpec.baseRequestSpec;
-import static specs.logout.LogoutSpec.missingRefreshTokenResponseSpec;
+import static specs.BaseSpec.missingFieldResponseSpec;
 import static specs.logout.LogoutSpec.revokedRefreshTokenResponseSpec;
 import static specs.logout.LogoutSpec.successfulLogoutResponseSpec;
 
@@ -43,6 +43,6 @@ public class LogoutTests extends BaseTest {
                 .when()
                 .post("auth/logout/")
                 .then()
-                .spec(missingRefreshTokenResponseSpec);
+                .spec(missingFieldResponseSpec("refresh"));
     }
 }

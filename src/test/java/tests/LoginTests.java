@@ -8,12 +8,11 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static helpers.DataTest.REQUIRED_FIELD_ERROR;
 import static helpers.DataTest.LOGIN_TOKEN_PREFIX;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.hasItem;
 import static specs.BaseSpec.baseRequestSpec;
+import static specs.BaseSpec.missingFieldResponseSpec;
 import static specs.login.LoginSpec.*;
 
 public class LoginTests extends BaseTest {
@@ -60,7 +59,6 @@ public class LoginTests extends BaseTest {
                 .when()
                 .post("auth/token/")
                 .then()
-                .statusCode(400)
-                .body("password", hasItem(REQUIRED_FIELD_ERROR));
+                .spec(missingFieldResponseSpec("password"));
     }
 }
