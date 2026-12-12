@@ -5,17 +5,16 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
+import models.user.InvalidEmailResponseModel;
+import models.user.UpdateEmailBodyModel;
+import models.user.UpdateFirstNameBodyModel;
+import models.user.UserProfileResponseModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
-
-import static io.qameta.allure.Allure.step;
-import static io.restassured.RestAssured.given;
-import static specs.BaseSpec.baseRequestSpec;
-import static specs.user.UpdateUserSpec.invalidEmailResponseSpec;
-import static specs.user.UpdateUserSpec.updatedProfileResponseSpec;
+import static helpers.DataTest.INVALID_EMAIL_ERROR;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Профиль пользователя")
 public class UpdateUserTests extends BaseTest {
@@ -27,24 +26,17 @@ public class UpdateUserTests extends BaseTest {
     @Tag(REGISTER)
     @Tag(LOGIN)
     public void updateFirstNameTest() {
-        step("Обновить имя пользователя и проверить ответ (200)", () -> {
-            given(baseRequestSpec)
-                    .auth().oauth2(accessToken)
-                    .body(Map.of("firstName", firstName))
-                    .when()
-                    .patch("users/me/")
-                    .then()
-                    .spec(updatedProfileResponseSpec(username, firstName));
-        });
+        UpdateFirstNameBodyModel updateData = new UpdateFirstNameBodyModel(firstName);
 
-        step("Запросить профиль и проверить сохранённое имя (200)", () -> {
-            given(baseRequestSpec)
-                    .auth().oauth2(accessToken)
-                    .when()
-                    .get("users/me/")
-                    .then()
-                    .spec(updatedProfileResponseSpec(username, firstName));
-        });
+        UserProfileResponseModel updatedProfile = api.users.updateFirstName(accessToken, updateData);
+
+        assertThat(updatedProfile.username()).isEqualTo(username);
+        assertThat(updatedProfile.firstName()).isEqualTo(firstName);
+
+        UserProfileResponseModel savedProfile = api.users.getProfile(accessToken);
+
+        assertThat(savedProfile.username()).isEqualTo(username);
+        assertThat(savedProfile.firstName()).isEqualTo(firstName);
     }
 
     @Test
@@ -54,15 +46,11 @@ public class UpdateUserTests extends BaseTest {
     @Tag(REGISTER)
     @Tag(LOGIN)
     public void updateUserWithInvalidEmailTest() {
-        step("Отправить некорректный email и проверить ошибку поля email (400)", () -> {
-            String invalidEmail = "wrong-" + email.replace("@", "");
-            given(baseRequestSpec)
-                    .auth().oauth2(accessToken)
-                    .body(Map.of("email", invalidEmail))
-                    .when()
-                    .patch("users/me/")
-                    .then()
-                    .spec(invalidEmailResponseSpec);
-        });
+        String invalidEmail = "wrong-" + email.replace("@", "");
+        UpdateEmailBodyModel updateData = new UpdateEmailBodyModel(invalidEmail);
+
+        InvalidEmailResponseModel response = api.users.updateWithInvalidEmail(accessToken, updateData);
+
+        assertThat(response.email()).contains(INVALID_EMAIL_ERROR);
     }
 }

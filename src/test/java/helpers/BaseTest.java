@@ -1,23 +1,21 @@
 package helpers;
 
+import api.ApiClient;
 import io.restassured.RestAssured;
 import net.datafaker.Faker;
 import models.login.LoginBodyModel;
-import models.login.LoginResponseModel;
+import models.login.SuccessfulLoginResponseModel;
 import models.registration.RegistrationBodyModel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
 
-import static io.restassured.RestAssured.given;
-import static specs.BaseSpec.baseRequestSpec;
-import static specs.login.LoginSpec.successfulLoginResponseSpec;
-import static specs.registration.RegistrationSpec.userCreatedResponseSpec;
-
 public class BaseTest {
 
     protected static final String REGISTER = "register";
     protected static final String LOGIN = "login";
+
+    protected final ApiClient api = new ApiClient();
 
     protected String accessToken;
     protected String refreshToken;
@@ -47,24 +45,11 @@ public class BaseTest {
     }
 
     private void register() {
-        given(baseRequestSpec)
-                .body(new RegistrationBodyModel(username, password))
-                .when()
-                .post("users/register/")
-                .then()
-                .spec(userCreatedResponseSpec);
+        api.registration.register(new RegistrationBodyModel(username, password));
     }
 
     private void login() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
-
-        LoginResponseModel loginResponse = given(baseRequestSpec)
-                .body(loginData)
-                .when()
-                .post("auth/token/")
-                .then()
-                .spec(successfulLoginResponseSpec)
-                .extract().as(LoginResponseModel.class);
+        SuccessfulLoginResponseModel loginResponse = api.auth.login(new LoginBodyModel(username, password));
 
         accessToken = loginResponse.access();
         refreshToken = loginResponse.refresh();

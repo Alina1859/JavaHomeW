@@ -5,21 +5,17 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import models.registration.SuccessfulRegistrationResponseModel;
 import models.registration.RegistrationBodyModel;
+import models.registration.RegistrationErrorResponseModel;
+import models.registration.SuccessfulRegistrationResponseModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
-
+import static helpers.DataTest.REGISTRATION_EXISTING_USER_ERROR;
 import static helpers.DataTest.REGISTRATION_IP_REGEXP;
-import static io.qameta.allure.Allure.step;
-import static io.restassured.RestAssured.given;
+import static helpers.DataTest.REQUIRED_FIELD_ERROR;
 import static org.assertj.core.api.Assertions.assertThat;
-import static specs.BaseSpec.baseRequestSpec;
-import static specs.BaseSpec.missingFieldResponseSpec;
-import static specs.registration.RegistrationSpec.*;
 
 @Feature("Регистрация")
 public class RegistrationTests extends BaseTest {
@@ -31,25 +27,14 @@ public class RegistrationTests extends BaseTest {
     public void successfulRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel registrationResponse = step(
-                "Зарегистрировать пользователя и получить профиль (201)",
-                () -> given(baseRequestSpec)
-                        .body(registrationData)
-                        .when()
-                        .post("users/register/")
-                        .then()
-                        .spec(successfulRegistrationResponseSpec)
-                        .extract().as(SuccessfulRegistrationResponseModel.class));
+        SuccessfulRegistrationResponseModel registrationResponse = api.registration.register(registrationData);
 
-        step("Проверить идентификатор, логин, пустые поля и IP-адрес", () -> {
-            assertThat(registrationResponse.id()).isGreaterThan(0);
-            assertThat(registrationResponse.username()).isEqualTo(username);
-            assertThat(registrationResponse.firstName()).isEmpty();
-            assertThat(registrationResponse.lastName()).isEmpty();
-            assertThat(registrationResponse.email()).isEmpty();
-
-            assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP);
-        });
+        assertThat(registrationResponse.id()).isGreaterThan(0);
+        assertThat(registrationResponse.username()).isEqualTo(username);
+        assertThat(registrationResponse.firstName()).isEmpty();
+        assertThat(registrationResponse.lastName()).isEmpty();
+        assertThat(registrationResponse.email()).isEmpty();
+        assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP);
     }
 
     @Test
@@ -58,16 +43,11 @@ public class RegistrationTests extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     @Tag(REGISTER)
     public void existingUserWrongRegistrationTest() {
-        step("Повторить регистрацию и проверить ошибку занятого имени (400)", () -> {
-            RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-            given(baseRequestSpec)
-                    .body(registrationData)
-                    .when()
-                    .post("users/register/")
-                    .then()
-                    .spec(existingUserResponseSpec);
-        });
+        RegistrationErrorResponseModel response = api.registration.registerExistingUser(registrationData);
+
+        assertThat(response.username()).contains(REGISTRATION_EXISTING_USER_ERROR);
     }
 
     @Test
@@ -75,13 +55,8 @@ public class RegistrationTests extends BaseTest {
     @DisplayName("[API] Регистрация без имени пользователя")
     @Severity(SeverityLevel.NORMAL)
     public void registrationWithoutUsernameTest() {
-        step("Отправить регистрацию без имени и проверить ошибку поля username (400)", () -> {
-            given(baseRequestSpec)
-                    .body(Map.of("password", password))
-                    .when()
-                    .post("users/register/")
-                    .then()
-                    .spec(missingFieldResponseSpec("username"));
-        });
+        RegistrationErrorResponseModel response = api.registration.registerWithoutUsername(password);
+
+        assertThat(response.username()).contains(REQUIRED_FIELD_ERROR);
     }
 }
