@@ -1,6 +1,10 @@
 package helpers;
 
 public class DataTest {
+    public static final int HTTP_OK = 200;
+    public static final int HTTP_CREATED = 201;
+    public static final int HTTP_BAD_REQUEST = 400;
+    public static final int HTTP_UNAUTHORIZED = 401;
 
     public static final String REQUIRED_FIELD_ERROR = "This field is required.";
     public static final String INVALID_EMAIL_ERROR = "Enter a valid email address.";
