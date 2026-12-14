@@ -3,10 +3,10 @@ package specs.login;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
 
-import static helpers.DataTest.HTTP_OK;
-import static helpers.DataTest.HTTP_UNAUTHORIZED;
 import static io.restassured.filter.log.LogDetail.ALL;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static java.net.HttpURLConnection.HTTP_OK;
+import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 
 public class LoginSpec {
     public static ResponseSpecification successfulLoginResponseSpec = new ResponseSpecBuilder()

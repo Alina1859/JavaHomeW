@@ -12,9 +12,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static helpers.DataTest.REGISTRATION_EXISTING_USER_ERROR;
-import static helpers.DataTest.REGISTRATION_IP_REGEXP;
-import static helpers.DataTest.REQUIRED_FIELD_ERROR;
+import static helpers.TestData.REGISTRATION_EXISTING_USER_ERROR;
+import static helpers.TestData.REGISTRATION_IP_REGEXP;
+import static helpers.TestData.REQUIRED_FIELD_ERROR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Регистрация")
@@ -27,7 +27,7 @@ public class RegistrationTests extends BaseTest {
     public void successfulRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel registrationResponse = api.registration.register(registrationData);
+        SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
 
         assertThat(registrationResponse.id()).isGreaterThan(0);
         assertThat(registrationResponse.username()).isEqualTo(username);
@@ -45,7 +45,7 @@ public class RegistrationTests extends BaseTest {
     public void existingUserWrongRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        RegistrationErrorResponseModel response = api.registration.registerExistingUser(registrationData);
+        RegistrationErrorResponseModel response = api.users.registerExistingUser(registrationData);
 
         assertThat(response.username()).contains(REGISTRATION_EXISTING_USER_ERROR);
     }
@@ -55,7 +55,7 @@ public class RegistrationTests extends BaseTest {
     @DisplayName("[API] Регистрация без имени пользователя")
     @Severity(SeverityLevel.NORMAL)
     public void registrationWithoutUsernameTest() {
-        RegistrationErrorResponseModel response = api.registration.registerWithoutUsername(password);
+        RegistrationErrorResponseModel response = api.users.registerWithoutUsername(password);
 
         assertThat(response.username()).contains(REQUIRED_FIELD_ERROR);
     }

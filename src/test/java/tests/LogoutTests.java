@@ -17,7 +17,6 @@ public class LogoutTests extends BaseTest {
     @Description("POST /auth/logout/ возвращает 200. Попытка обновить сессию через POST /auth/token/refresh/ с тем же токеном возвращает 401.")
     @DisplayName("[API] Выход и отзыв refresh-токена")
     @Severity(SeverityLevel.CRITICAL)
-    @Tag(REGISTER)
     @Tag(LOGIN)
     public void successfulLogoutTest() {
         LogoutBodyModel logoutData = new LogoutBodyModel(refreshToken);

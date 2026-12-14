@@ -7,7 +7,12 @@ repositories {
     mavenCentral()
 }
 
-def selenideVersion = "7.19.1"
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
 def allureVersion = "2.32.0"
 def allureAdapterVersion = "2.35.5"
 def junitVersion = "5.11.4"
@@ -19,7 +24,6 @@ def assertjVersion = "3.27.7"
 
 dependencies {
     testImplementation(
-            "com.codeborne:selenide:$selenideVersion",
             "org.junit.jupiter:junit-jupiter:$junitVersion",
             "org.slf4j:slf4j-simple:$slf4jVersion",
             "net.datafaker:datafaker:$datafakerVersion",
@@ -42,12 +46,17 @@ allure {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
-    systemProperties(System.getProperties())
+    def baseUrl = providers.systemProperty('baseUrl')
+    if (baseUrl.isPresent()) {
+        systemProperty 'baseUrl', baseUrl.get()
+    }
+    // Состояние учебного API меняется независимо от исходников.
+    outputs.upToDateWhen { false }
 
     testLogging {
         lifecycle {
-            events "started", "skipped", "failed", "standard_error", "standard_out"
-            exceptionFormat "full"
+            events = ["started", "skipped", "failed"]
+            exceptionFormat = "full"
         }
     }
 }

@@ -3,9 +3,9 @@ package specs.logout;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
 
-import static helpers.DataTest.HTTP_OK;
-import static helpers.DataTest.HTTP_UNAUTHORIZED;
 import static io.restassured.filter.log.LogDetail.ALL;
+import static java.net.HttpURLConnection.HTTP_OK;
+import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 
 public class LogoutSpec {
     public static final ResponseSpecification successfulLogoutResponseSpec = new ResponseSpecBuilder()

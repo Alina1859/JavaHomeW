@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static helpers.DataTest.INVALID_EMAIL_ERROR;
+import static helpers.TestData.INVALID_EMAIL_ERROR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Профиль пользователя")
@@ -23,9 +23,9 @@ public class UpdateUserTests extends BaseTest {
     @Description("PATCH /users/me/ возвращает обновлённое имя. Последующий GET /users/me/ подтверждает, что имя сохранилось у того же пользователя.")
     @DisplayName("[API] Изменение имени в профиле")
     @Severity(SeverityLevel.NORMAL)
-    @Tag(REGISTER)
     @Tag(LOGIN)
     public void updateFirstNameTest() {
+        String firstName = data.firstName();
         UpdateFirstNameBodyModel updateData = new UpdateFirstNameBodyModel(firstName);
 
         UserProfileResponseModel updatedProfile = api.users.updateFirstName(accessToken, updateData);
@@ -43,10 +43,9 @@ public class UpdateUserTests extends BaseTest {
     @Description("PATCH /users/me/ с email без символа @ возвращает 400 и сообщение о неверном формате адреса в поле email.")
     @DisplayName("[API] Обновление профиля с некорректным email")
     @Severity(SeverityLevel.NORMAL)
-    @Tag(REGISTER)
     @Tag(LOGIN)
     public void updateUserWithInvalidEmailTest() {
-        String invalidEmail = "wrong-" + email.replace("@", "");
+        String invalidEmail = data.invalidEmail();
         UpdateEmailBodyModel updateData = new UpdateEmailBodyModel(invalidEmail);
 
         InvalidEmailResponseModel response = api.users.updateWithInvalidEmail(accessToken, updateData);

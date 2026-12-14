@@ -2,10 +2,10 @@ package helpers;
 
 import api.ApiClient;
 import io.restassured.RestAssured;
-import net.datafaker.Faker;
 import models.login.LoginBodyModel;
 import models.login.SuccessfulLoginResponseModel;
 import models.registration.RegistrationBodyModel;
+import models.registration.SuccessfulRegistrationResponseModel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
@@ -16,40 +16,45 @@ public class BaseTest {
     protected static final String LOGIN = "login";
 
     protected final ApiClient api = new ApiClient();
+    protected final DataGenerator data = new DataGenerator();
 
+    protected Integer userId;
     protected String accessToken;
     protected String refreshToken;
     protected String username;
     protected String password;
-    protected String firstName;
-    protected String email;
 
     @BeforeAll
     public static void setUp() {
-        RestAssured.baseURI = "https://book-club.qa.guru";
+        RestAssured.baseURI = System.getProperty("baseUrl", "https://book-club.qa.guru");
     }
 
     @BeforeEach
     public void prepareTestData(TestInfo testInfo) {
-        Faker faker = new Faker();
-        username = faker.credentials().username();
-        password = faker.credentials().password();
-        firstName = faker.name().firstName();
-        email = faker.internet().emailAddress();
-        if (testInfo.getTags().contains(REGISTER)) {
+        username = data.username();
+        password = data.password();
+
+        boolean requiresLogin = testInfo.getTags().contains(LOGIN);
+        if (requiresLogin || testInfo.getTags().contains(REGISTER)) {
             register();
         }
-        if (testInfo.getTags().contains(LOGIN)) {
+        if (requiresLogin) {
             login();
         }
     }
 
     private void register() {
-        api.registration.register(new RegistrationBodyModel(username, password));
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
+
+        SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
+
+        userId = registrationResponse.id();
     }
 
     private void login() {
-        SuccessfulLoginResponseModel loginResponse = api.auth.login(new LoginBodyModel(username, password));
+        LoginBodyModel loginData = new LoginBodyModel(username, password);
+
+        SuccessfulLoginResponseModel loginResponse = api.auth.login(loginData);
 
         accessToken = loginResponse.access();
         refreshToken = loginResponse.refresh();

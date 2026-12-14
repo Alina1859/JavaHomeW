@@ -12,8 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static helpers.DataTest.LOGIN_TOKEN_PREFIX;
-import static helpers.DataTest.LOGIN_WRONG_CREDENTIALS_ERROR;
+import static helpers.TestData.LOGIN_TOKEN_PREFIX;
+import static helpers.TestData.LOGIN_WRONG_CREDENTIALS_ERROR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Авторизация")

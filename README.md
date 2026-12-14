@@ -1,62 +1,85 @@
 # Book Club · API-тесты
 
-Автотесты на Java для учебного сервиса Book Club. Десять сценариев проверяют регистрацию, вход, выход и обновление профиля пользователя. [Swagger API](https://book-club.qa.guru/api/v1/docs/swagger/)
+20 интеграционных тестов на Java проверяют регистрацию, авторизацию, профиль пользователя и работу с книжными клубами. Контракт API описан в [Swagger](https://book-club.qa.guru/api/v1/docs/swagger/).
 
-## Быстрый старт
+## Запуск
 
-После клонирования используйте установленный Gradle 9.6.0. Из корня проекта запустите весь набор тестов. Для запуска нужен доступ к учебному API. Сценарии регистрации создают пользователей на стенде.
+Нужны JDK 17 и доступ к учебному API. Gradle Wrapper при первом запуске скачает Gradle 9.6.0 и зависимости проекта. На Windows используйте `gradlew.bat` вместо `./gradlew`.
 
-```bash
-gradle clean test
-```
-
-Чтобы запустить один сценарий, укажите класс и метод. Например, так можно проверить выход пользователя:
+Запуск всего набора с очисткой предыдущих результатов
 
 ```bash
-gradle test --tests tests.LogoutTests.successfulLogoutTest
+./gradlew clean test
 ```
 
-После запуска откройте `build/reports/tests/test/index.html`, чтобы посмотреть результат каждого теста.
+Запуск всех тестов клубов или одного сценария
 
-## Что проверяется
+```bash
+./gradlew test --tests tests.ClubsTests
+./gradlew test --tests tests.ClubsTests.updateClubDescriptionTest
+```
 
-Все пути в таблице указаны относительно `/api/v1/`.
+По умолчанию тесты обращаются к `https://book-club.qa.guru`. Для другого тестового стенда передайте адрес через `-DbaseUrl` без пути `/api/v1`. Этот путь уже задан в [BaseSpec](src/test/java/specs/BaseSpec.java).
 
-| Сценарий | Метод и путь | Что проверяет тест |
-| --- | --- | --- |
-| Регистрация | `POST users/register/` | `201`, JSON-схему и данные созданного пользователя |
-| Повторная регистрация | `POST users/register/` | `400` и сообщение о занятом имени |
-| Регистрация без имени пользователя | `POST users/register/` | `400` и ошибку обязательного поля `username` |
-| Вход | `POST auth/token/` | `200`, схему ответа и два разных токена — `access` и `refresh` |
-| Неверный пароль | `POST auth/token/` | `401` и текст ошибки в поле `detail` |
-| Вход без пароля | `POST auth/token/` | `400` и ошибку обязательного поля `password` |
-| Выход | `POST auth/logout/`, затем `POST auth/token/refresh/` | `200` при выходе и `401` при попытке использовать отозванный токен |
-| Выход без refresh-токена | `POST auth/logout/` | `400` и ошибку обязательного поля `refresh` |
-| Изменение имени | `PATCH users/me/`, затем `GET users/me/` | Оба запроса возвращают `200`, а профиль содержит новое имя |
-| Обновление с некорректным email | `PATCH users/me/` | `400` и сообщение об ошибке в поле `email` |
+```bash
+./gradlew test -DbaseUrl=https://book-club.qa.guru
+```
 
-## Как устроены тесты
+Каждый запуск выполняет реальные HTTP-запросы, даже если исходники не менялись. Тестовые пользователи остаются на стенде. Для запуска выбирайте стенд, на котором можно создавать, изменять и удалять тестовые клубы.
 
-В [BaseTest](src/test/java/helpers/BaseTest.java) метод с `@BeforeEach` генерирует логин, пароль, имя и email перед каждым тестом. Теги JUnit определяют дополнительные шаги подготовки:
+## Покрытие
 
-- **`@Tag(REGISTER)`** регистрирует пользователя. В [LoginTests](src/test/java/tests/LoginTests.java) этого достаточно, чтобы проверить сам вход.
-- **`@Tag(REGISTER)` и `@Tag(LOGIN)`** сначала регистрируют пользователя, затем выполняют вход и сохраняют оба токена. [LogoutTests](src/test/java/tests/LogoutTests.java) использует refresh-токен для выхода, а [UpdateUserTests](src/test/java/tests/UpdateUserTests.java) передаёт access-токен при работе с профилем.
+| Класс | Тестов | Что проверяется |
+| --- | ---: | --- |
+| [RegistrationTests](src/test/java/tests/RegistrationTests.java) | 3 | Создание пользователя, занятый логин и отсутствие логина |
+| [LoginTests](src/test/java/tests/LoginTests.java) | 3 | Получение access- и refresh-токенов, неверный пароль и отсутствие пароля |
+| [LogoutTests](src/test/java/tests/LogoutTests.java) | 2 | Отзыв refresh-токена и выход без токена |
+| [UpdateUserTests](src/test/java/tests/UpdateUserTests.java) | 2 | Сохранение имени после PATCH и отказ при некорректном email |
+| [ClubsTests](src/test/java/tests/ClubsTests.java) | 10 | Список и пагинация, обязательные поля, создание с авторизацией и без неё, чтение, PUT, PATCH и удаление |
 
-| Где искать | Что внутри |
+### Проверки клубов
+
+Все пути указаны относительно `/api/v1`. Методы запросов собраны в [ClubsApiClient](src/test/java/api/ClubsApiClient.java), проверки статусов и схем — в [ClubsSpec](src/test/java/specs/clubs/ClubsSpec.java).
+
+| Запрос | Что проверяют тесты |
 | --- | --- |
-| [Тесты](src/test/java/tests) | Сценарии и проверки результата |
-| [Спецификации REST Assured](src/test/java/specs) | Настройки запросов и общие проверки ответов |
-| [Модели](src/test/java/models) | Java-модели для отправки и чтения JSON |
-| [JSON-схемы](src/test/resources/schemas) | Ожидаемая структура ответов API |
+| `GET /clubs/` | Публичный список, обязательные поля и пагинацию. Если есть следующая страница, число элементов на первой меньше общего `count`. |
+| `POST /clubs/` | С токеном сервер возвращает 201, данные книги и ID владельца. Без токена ожидается 401. |
+| `GET /clubs/{id}/` | Клуб доступен без авторизации. ID, владелец и данные книги совпадают с ожидаемыми. |
+| `PUT /clubs/{id}/` | Сервер заменяет редактируемые поля. Повторный GET подтверждает сохранение новых значений. |
+| `PATCH /clubs/{id}/` | Меняется описание. После повторного GET остальные поля, кроме времени изменения, остаются прежними. |
+| `DELETE /clubs/{id}/` | Сервер возвращает 204 с пустым телом, а последующий GET по тому же ID возвращает 404. |
 
-## Запросы, ответы и логи
+### Подготовка и очистка данных
 
-Каждый запрос использует `given(baseRequestSpec)`. Эта спецификация задаёт формат JSON, базовый путь `/api/v1` и вывод запроса в консоль. После `.then()` тест подключает спецификацию ответа через `.spec(...)`. В логе видны HTTP-статус, заголовки и тело ответа, в том числе при регистрации и входе перед тестом.
+Перед каждым тестом [BaseTest](src/test/java/helpers/BaseTest.java) генерирует логин и пароль. Дальнейшие действия зависят от тега JUnit.
 
-Для пропущенного обязательного поля используется общая проверка `missingFieldResponseSpec(field)`. Например, тест входа без пароля передаёт `"password"` и ожидает статус `400` с сообщением `This field is required.` в поле `password`. Ту же проверку используют регистрация без `username` и выход без `refresh`. [BaseSpec.java](src/test/java/specs/BaseSpec.java)
+| Тег | Действия перед тестом |
+| --- | --- |
+| Без тега | Автоматическая регистрация и вход пропускаются. |
+| `@Tag(REGISTER)` | Метод `register()` создаёт пользователя и сохраняет `userId`. |
+| `@Tag(LOGIN)` | После регистрации метод `login()` получает `accessToken` и `refreshToken`. |
 
-## Инструменты и CI
+Каждый сценарий, которому нужен существующий клуб, создаёт его сам. Метод `data.randomClub()` подготавливает тело запроса, а `api.clubs.createClub()` отправляет его на сервер. Тест сравнивает `owner` с сохранённым `userId`.
 
-Тесты запускает JUnit 5. REST Assured отправляет запросы, Jackson преобразует модели в JSON, Hamcrest и AssertJ проверяют ответы. Datafaker генерирует тестовые данные, Allure собирает результаты. Версии зависимостей указаны в [build.gradle](build.gradle).
+После теста `@AfterEach` удаляет клуб, если тест сохранил его ID. Очистка выполняется и при падении проверки. В сценарии удаления тест сам удаляет клуб и сбрасывает ссылку на него, чтобы избежать повторного DELETE.
 
-В Jenkins для шага **Invoke Gradle** используется задача `clean test`.
+## Устройство проекта
+
+- [ApiClient](src/test/java/api/ApiClient.java) объединяет `api.auth`, `api.users` и `api.clubs`. Регистрация и обновление профиля используют `api.users`. Пути собраны в [Routes](src/test/java/api/Routes.java).
+- [DataGenerator](src/test/java/helpers/DataGenerator.java) создаёт тестовые данные. UUID в логинах и названиях клубов позволяет запускать тесты на общем стенде. [TestData](src/test/java/helpers/TestData.java) хранит ожидаемые сообщения, префикс токенов и выражение для проверки IPv4.
+- [Модели](src/test/java/models) описывают тела запросов и ответов. [Спецификации](src/test/java/specs) задают параметры REST Assured, ожидаемые HTTP-коды и проверки [JSON-схем](src/test/resources/schemas). Для запросов с токеном используется `authorizedRequest(accessToken)`.
+- [Схема клуба](src/test/resources/schemas/clubs/club_response_schema.json) применяется к ответам POST, GET по ID, PUT и PATCH. Схема списка ссылается на неё через `$ref` для каждого элемента `results`.
+
+## Отчёты и CI
+
+После запуска откройте `build/reports/tests/test/index.html`. XML-результаты для Jenkins находятся в `build/test-results/test/`. Для запуска в Jenkins используйте Gradle Wrapper с задачами `clean test` и JDK 17.
+
+Для просмотра Allure установите Node.js и npm. После `./gradlew clean test` выполните из корня проекта
+
+```bash
+npm ci
+npx allure generate build/allure-results --output allure-report --open --host 127.0.0.1
+```
+
+Результаты Allure и логи HTTP могут содержать пароли и токены тестовых пользователей. Перед публикацией удалите конфиденциальные данные из отчётов.

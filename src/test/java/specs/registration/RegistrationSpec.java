@@ -3,10 +3,10 @@ package specs.registration;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
 
-import static helpers.DataTest.HTTP_BAD_REQUEST;
-import static helpers.DataTest.HTTP_CREATED;
 import static io.restassured.filter.log.LogDetail.ALL;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
+import static java.net.HttpURLConnection.HTTP_CREATED;
 
 public class RegistrationSpec {
     public static final ResponseSpecification successfulRegistrationResponseSpec = new ResponseSpecBuilder()

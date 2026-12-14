@@ -21,43 +21,39 @@ public class AuthApiClient {
 
     @Step("[API] Войти с верным паролем и получить токены (200)")
     public SuccessfulLoginResponseModel login(LoginBodyModel loginBody) {
-        return post("auth/token/", loginBody)
+        return post(Routes.LOGIN, loginBody)
                 .spec(successfulLoginResponseSpec)
                 .extract().as(SuccessfulLoginResponseModel.class);
     }
 
-    public String loginAndGetRefreshToken(LoginBodyModel loginBody) {
-        return login(loginBody).refresh();
-    }
-
     @Step("[API] Войти с неверным паролем и проверить ошибку авторизации (401)")
     public WrongCredentialsLoginResponseModel loginWrongCredentials(LoginBodyModel loginBody) {
-        return post("auth/token/", loginBody)
+        return post(Routes.LOGIN, loginBody)
                 .spec(wrongCredentialsLoginResponseSpec)
                 .extract().as(WrongCredentialsLoginResponseModel.class);
     }
 
     @Step("[API] Войти без пароля и проверить ошибку поля password (400)")
     public void loginWithoutPassword(String username) {
-        post("auth/token/", Map.of("username", username))
+        post(Routes.LOGIN, Map.of("username", username))
                 .spec(missingFieldResponseSpec("password"));
     }
 
     @Step("[API] Выйти с действующим refresh-токеном (200)")
     public void logout(LogoutBodyModel logoutBody) {
-        post("auth/logout/", logoutBody)
+        post(Routes.LOGOUT, logoutBody)
                 .spec(successfulLogoutResponseSpec);
     }
 
     @Step("[API] Попробовать обновить сессию с отозванным токеном (401)")
     public void refreshWithRevokedToken(LogoutBodyModel logoutBody) {
-        post("auth/token/refresh/", logoutBody)
+        post(Routes.REFRESH_TOKEN, logoutBody)
                 .spec(revokedRefreshTokenResponseSpec);
     }
 
     @Step("[API] Выйти без токена и проверить ошибку поля refresh (400)")
     public void logoutWithoutRefreshToken() {
-        post("auth/logout/", Map.of())
+        post(Routes.LOGOUT, Map.of())
                 .spec(missingFieldResponseSpec("refresh"));
     }
 

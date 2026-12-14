@@ -6,10 +6,11 @@ import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 
 import static allure.CustomAllureListener.withCustomTemplate;
-import static helpers.DataTest.HTTP_BAD_REQUEST;
-import static helpers.DataTest.REQUIRED_FIELD_ERROR;
+import static helpers.TestData.REQUIRED_FIELD_ERROR;
+import static io.restassured.RestAssured.given;
 import static io.restassured.filter.log.LogDetail.ALL;
 import static io.restassured.http.ContentType.JSON;
+import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
 import static org.hamcrest.Matchers.hasItem;
 
 public class BaseSpec {
@@ -20,6 +21,10 @@ public class BaseSpec {
             .setContentType(JSON)
             .setBasePath("/api/v1")
             .build();
+
+    public static RequestSpecification authorizedRequest(String accessToken) {
+        return given(baseRequestSpec).auth().oauth2(accessToken);
+    }
 
     public static ResponseSpecification missingFieldResponseSpec(String field) {
         return new ResponseSpecBuilder()
