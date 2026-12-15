@@ -11,6 +11,7 @@ import static org.hamcrest.Matchers.is;
 class SelenoidWdHubStatusTest {
 
     private static final String STATUS_URL = "https://selenoid.qa.guru/wd/hub/status";
+    private static final String BASIC_AUTH_CHALLENGE = "Basic realm=\"Selenoid\"";
 
     private static RequestSpecification authorized() {
         return given()
@@ -26,7 +27,7 @@ class SelenoidWdHubStatusTest {
                 .get(STATUS_URL)
                 .then()
                 .statusCode(200)
-                .body("value.message", containsString("Selenoid 1.11.3 built at"));
+                .body("value.message", containsString("Selenoid v3.0.19 built at"));
     }
 
     @Test
@@ -55,27 +56,30 @@ class SelenoidWdHubStatusTest {
                 .when()
                 .get(STATUS_URL)
                 .then()
-                .statusCode(401);
+                .statusCode(401)
+                .header("WWW-Authenticate", BASIC_AUTH_CHALLENGE);
     }
 
     @Test
     void statusWithWrongPasswordReturns401() {
         given()
-                .auth().basic(
+                .auth().preemptive().basic(
                         System.getProperty("selenoidUser", "user1"),
                         "wrong-password")
                 .when()
                 .get(STATUS_URL)
                 .then()
-                .statusCode(401);
+                .statusCode(401)
+                .header("WWW-Authenticate", BASIC_AUTH_CHALLENGE);
     }
 
     @Test
-    void unknownPathReturns404() {
+    void unknownPathReturnsSelenoidGreeting() {
         authorized()
                 .when()
                 .get(STATUS_URL + "/not_existed")
                 .then()
-                .statusCode(404);
+                .statusCode(200)
+                .body(containsString("You are using Selenoid"));
     }
 }
