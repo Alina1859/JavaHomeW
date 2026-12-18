@@ -4,9 +4,9 @@ import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
+import org.apache.http.HttpStatus;
 
 import static allure.CustomAllureListener.withCustomTemplate;
-import static helpers.DataTest.HTTP_BAD_REQUEST;
 import static helpers.DataTest.REQUIRED_FIELD_ERROR;
 import static io.restassured.filter.log.LogDetail.ALL;
 import static io.restassured.http.ContentType.JSON;
@@ -24,7 +24,7 @@ public class BaseSpec {
     public static ResponseSpecification missingFieldResponseSpec(String field) {
         return new ResponseSpecBuilder()
                 .log(ALL)
-                .expectStatusCode(HTTP_BAD_REQUEST)
+                .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
                 .expectBody(field, hasItem(REQUIRED_FIELD_ERROR))
                 .build();
     }
