@@ -28,6 +28,19 @@ public class ClubsApiClient {
                 .extract().as(ClubsListResponseModel.class);
     }
 
+    @Step("[API] Поиск клубов по запросу {search}, страница {page}, размер {pageSize}")
+    public ClubsListResponseModel searchClubs(String search, int page, int pageSize) {
+        return given(baseRequestSpec)
+                .queryParam("search", search)
+                .queryParam("page", page)
+                .queryParam("page_size", pageSize)
+                .when()
+                .get(Routes.CLUBS)
+                .then()
+                .spec(successfulClubsListResponseSpec)
+                .extract().as(ClubsListResponseModel.class);
+    }
+
     @Step("[API] Создание клуба POST " + Routes.CLUBS)
     public ClubModel createClub(String accessToken, CreateClubBodyModel body) {
         return authorizedRequest(accessToken)

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import static helpers.TestData.LOGIN_TOKEN_PREFIX;
 import static helpers.TestData.LOGIN_WRONG_CREDENTIALS_ERROR;
+import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Авторизация")
@@ -31,9 +32,12 @@ public class LoginTests extends BaseTest {
 
         String actualAccess = loginResponse.access();
         String actualRefresh = loginResponse.refresh();
-        assertThat(actualAccess).startsWith(LOGIN_TOKEN_PREFIX);
-        assertThat(actualRefresh).startsWith(LOGIN_TOKEN_PREFIX);
-        assertThat(actualAccess).isNotEqualTo(actualRefresh);
+
+        step("Проверяем префиксы токенов и различие между access и refresh", () -> {
+            assertThat(actualAccess).startsWith(LOGIN_TOKEN_PREFIX);
+            assertThat(actualRefresh).startsWith(LOGIN_TOKEN_PREFIX);
+            assertThat(actualAccess).isNotEqualTo(actualRefresh);
+        });
     }
 
     @Test
@@ -48,7 +52,10 @@ public class LoginTests extends BaseTest {
 
         String expectedDetailError = LOGIN_WRONG_CREDENTIALS_ERROR;
         String actualDetailError = loginResponse.detail();
-        assertThat(actualDetailError).isEqualTo(expectedDetailError);
+
+        step("Проверяем сообщение об ошибке при неверном пароле", () -> {
+            assertThat(actualDetailError).isEqualTo(expectedDetailError);
+        });
     }
 
     @Test

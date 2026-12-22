@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static helpers.TestData.INVALID_EMAIL_ERROR;
+import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Профиль пользователя")
@@ -30,13 +31,17 @@ public class UpdateUserTests extends BaseTest {
 
         UserProfileResponseModel updatedProfile = api.users.updateFirstName(accessToken, updateData);
 
-        assertThat(updatedProfile.username()).isEqualTo(username);
-        assertThat(updatedProfile.firstName()).isEqualTo(firstName);
+        step("Проверяем логин и новое имя в ответе на PATCH", () -> {
+            assertThat(updatedProfile.username()).isEqualTo(username);
+            assertThat(updatedProfile.firstName()).isEqualTo(firstName);
+        });
 
         UserProfileResponseModel savedProfile = api.users.getProfile(accessToken);
 
-        assertThat(savedProfile.username()).isEqualTo(username);
-        assertThat(savedProfile.firstName()).isEqualTo(firstName);
+        step("Проверяем, что GET возвращает новое имя для того же пользователя", () -> {
+            assertThat(savedProfile.username()).isEqualTo(username);
+            assertThat(savedProfile.firstName()).isEqualTo(firstName);
+        });
     }
 
     @Test
@@ -50,6 +55,8 @@ public class UpdateUserTests extends BaseTest {
 
         InvalidEmailResponseModel response = api.users.updateWithInvalidEmail(accessToken, updateData);
 
-        assertThat(response.email()).contains(INVALID_EMAIL_ERROR);
+        step("Проверяем сообщение о неверном формате почты", () -> {
+            assertThat(response.email()).contains(INVALID_EMAIL_ERROR);
+        });
     }
 }

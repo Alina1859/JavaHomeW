@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import static helpers.TestData.REGISTRATION_EXISTING_USER_ERROR;
 import static helpers.TestData.REGISTRATION_IP_REGEXP;
 import static helpers.TestData.REQUIRED_FIELD_ERROR;
+import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Регистрация")
@@ -29,12 +30,20 @@ public class RegistrationTests extends BaseTest {
 
         SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
 
-        assertThat(registrationResponse.id()).isGreaterThan(0);
-        assertThat(registrationResponse.username()).isEqualTo(username);
-        assertThat(registrationResponse.firstName()).isEmpty();
-        assertThat(registrationResponse.lastName()).isEmpty();
-        assertThat(registrationResponse.email()).isEmpty();
-        assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP);
+        step("Проверяем ID и логин нового пользователя", () -> {
+            assertThat(registrationResponse.id()).isGreaterThan(0);
+            assertThat(registrationResponse.username()).isEqualTo(username);
+        });
+
+        step("Проверяем, что имя, фамилия и почта изначально пусты", () -> {
+            assertThat(registrationResponse.firstName()).isEmpty();
+            assertThat(registrationResponse.lastName()).isEmpty();
+            assertThat(registrationResponse.email()).isEmpty();
+        });
+
+        step("Проверяем формат IPv4-адреса", () -> {
+            assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP);
+        });
     }
 
     @Test
@@ -47,7 +56,9 @@ public class RegistrationTests extends BaseTest {
 
         RegistrationErrorResponseModel response = api.users.registerExistingUser(registrationData);
 
-        assertThat(response.username()).contains(REGISTRATION_EXISTING_USER_ERROR);
+        step("Проверяем сообщение о занятом логине", () -> {
+            assertThat(response.username()).contains(REGISTRATION_EXISTING_USER_ERROR);
+        });
     }
 
     @Test
@@ -57,6 +68,8 @@ public class RegistrationTests extends BaseTest {
     public void registrationWithoutUsernameTest() {
         RegistrationErrorResponseModel response = api.users.registerWithoutUsername(password);
 
-        assertThat(response.username()).contains(REQUIRED_FIELD_ERROR);
+        step("Проверяем сообщение об обязательном логине", () -> {
+            assertThat(response.username()).contains(REQUIRED_FIELD_ERROR);
+        });
     }
 }

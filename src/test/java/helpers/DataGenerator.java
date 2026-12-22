@@ -26,8 +26,12 @@ public class DataGenerator {
     }
 
     public CreateClubBodyModel randomClub() {
+        return randomClub(uniqueTitle(faker.book().title()));
+    }
+
+    public CreateClubBodyModel randomClub(String title) {
         return new CreateClubBodyModel(
-                uniqueTitle(faker.book().title()),
+                title,
                 faker.book().author(),
                 faker.number().numberBetween(1950, Year.now().getValue() + 1),
                 faker.lorem().sentence(),
