@@ -55,8 +55,8 @@ public class ReviewsTests extends BaseApiTest {
 
     @Test
     @Tag(CREATE_CLUB)
-    @DisplayName("[API] Получение отзыва о книге в клубе")
-    @Description("GEY /api/v1/clubs/reviews/{id}/ проверить, что созданный отзыв можно получить по его ID и все данные совпадают")
+    @DisplayName("[API] Получение отзыва по ID без авторизации")
+    @Description("GET /api/v1/clubs/reviews/{id}/ возвращает 200 и все данные созданного отзыва.")
     @Severity(SeverityLevel.CRITICAL)
     public void getReviewByIdTest() {
         var request = new CreateReviewBodyModel(
@@ -65,27 +65,26 @@ public class ReviewsTests extends BaseApiTest {
                 5,
                 42
         );
+        var created = api.reviews.createReview(accessToken, request);
 
-        var review = api.reviews.createReview(accessToken, request);
+        var received = api.reviews.getReview(created.id());
 
-        step("Проверяем ID отзыва, дату создания, клуб и автора", () -> {
-            assertThat(review.id()).isPositive();
-            assertThat(review.created()).isNotBlank();
-            assertThat(review.club()).isEqualTo(createdClub.id());
-            assertThat(review.user().id()).isEqualTo(userId);
-            assertThat(review.user().username()).isEqualTo(username);
+        step("Проверяем ID отзыва, клуб и автора", () -> {
+            assertThat(received.id()).isEqualTo(created.id());
+            assertThat(received.club()).isEqualTo(createdClub.id());
+            assertThat(received.user().id()).isEqualTo(userId);
+            assertThat(received.user().username()).isEqualTo(username);
         });
 
-        step("Сверяем текст, оценку и количество прочитанных страниц", () -> {
-            assertThat(review.review()).isEqualTo(request.review());
-            assertThat(review.assessment()).isEqualTo(request.assessment());
-            assertThat(review.readPages()).isEqualTo(request.readPages());
+        step("Сверяем текст, оценку и число прочитанных страниц с запросом на создание", () -> {
+            assertThat(received.review()).isEqualTo(request.review());
+            assertThat(received.assessment()).isEqualTo(request.assessment());
+            assertThat(received.readPages()).isEqualTo(request.readPages());
         });
 
-        var club = api.clubs.getClub(createdClub.id());
-
-        step("Проверяем, что в клубе сохранился ровно один отзыв", () -> {
-            assertThat(club.reviews()).containsExactly(review);
+        step("Сверяем даты создания и изменения с ответом на POST", () -> {
+            assertThat(received.created()).isNotBlank().isEqualTo(created.created());
+            assertThat(received.modified()).isEqualTo(created.modified());
         });
     }
 
