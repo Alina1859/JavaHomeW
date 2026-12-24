@@ -23,14 +23,16 @@ public class AuthApiClient {
     public SuccessfulLoginResponseModel login(LoginBodyModel loginBody) {
         return post(Routes.LOGIN, loginBody)
                 .spec(successfulLoginResponseSpec)
-                .extract().as(SuccessfulLoginResponseModel.class);
+                .extract()
+                .as(SuccessfulLoginResponseModel.class);
     }
 
     @Step("[API] Войти с неверным паролем и проверить ошибку авторизации (401)")
     public WrongCredentialsLoginResponseModel loginWrongCredentials(LoginBodyModel loginBody) {
         return post(Routes.LOGIN, loginBody)
                 .spec(wrongCredentialsLoginResponseSpec)
-                .extract().as(WrongCredentialsLoginResponseModel.class);
+                .extract()
+                .as(WrongCredentialsLoginResponseModel.class);
     }
 
     @Step("[API] Войти без пароля и проверить ошибку поля password (400)")

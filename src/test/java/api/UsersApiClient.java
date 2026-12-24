@@ -27,28 +27,37 @@ public class UsersApiClient {
     public SuccessfulRegistrationResponseModel register(RegistrationBodyModel registrationBody) {
         return postRegistration(registrationBody)
                 .spec(successfulRegistrationResponseSpec)
-                .extract().as(SuccessfulRegistrationResponseModel.class);
+                .extract()
+                .as(SuccessfulRegistrationResponseModel.class);
     }
 
     @Step("[API] Зарегистрировать пользователя с занятым именем (400)")
-    public RegistrationErrorResponseModel registerExistingUser(RegistrationBodyModel registrationBody) {
+    public RegistrationErrorResponseModel registerExistingUser(
+            RegistrationBodyModel registrationBody
+    ) {
         return postRegistration(registrationBody)
                 .spec(existingUserResponseSpec)
-                .extract().as(RegistrationErrorResponseModel.class);
+                .extract()
+                .as(RegistrationErrorResponseModel.class);
     }
 
     @Step("[API] Отправить запрос на регистрацию без имени пользователя (400)")
     public RegistrationErrorResponseModel registerWithoutUsername(String password) {
         return postRegistration(Map.of("password", password))
                 .spec(missingUsernameResponseSpec)
-                .extract().as(RegistrationErrorResponseModel.class);
+                .extract()
+                .as(RegistrationErrorResponseModel.class);
     }
 
     @Step("[API] Обновить имя пользователя (200)")
-    public UserProfileResponseModel updateFirstName(String accessToken, UpdateFirstNameBodyModel updateBody) {
+    public UserProfileResponseModel updateFirstName(
+            String accessToken,
+            UpdateFirstNameBodyModel updateBody
+    ) {
         return patchProfile(accessToken, updateBody)
                 .spec(profileResponseSpec)
-                .extract().as(UserProfileResponseModel.class);
+                .extract()
+                .as(UserProfileResponseModel.class);
     }
 
     @Step("[API] Получить профиль пользователя (200)")
@@ -58,14 +67,19 @@ public class UsersApiClient {
                 .get(Routes.PROFILE)
                 .then()
                 .spec(profileResponseSpec)
-                .extract().as(UserProfileResponseModel.class);
+                .extract()
+                .as(UserProfileResponseModel.class);
     }
 
     @Step("[API] Отправить некорректный email при обновлении профиля (400)")
-    public InvalidEmailResponseModel updateWithInvalidEmail(String accessToken, UpdateEmailBodyModel updateBody) {
+    public InvalidEmailResponseModel updateWithInvalidEmail(
+            String accessToken,
+            UpdateEmailBodyModel updateBody
+    ) {
         return patchProfile(accessToken, updateBody)
                 .spec(invalidEmailResponseSpec)
-                .extract().as(InvalidEmailResponseModel.class);
+                .extract()
+                .as(InvalidEmailResponseModel.class);
     }
 
     private ValidatableResponse postRegistration(Object body) {

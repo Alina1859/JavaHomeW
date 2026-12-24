@@ -1,4 +1,4 @@
-package models.clubs;
+package models.reviews;
 
 public record ReviewModel(
         Integer id,

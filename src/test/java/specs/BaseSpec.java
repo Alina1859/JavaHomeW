@@ -19,7 +19,6 @@ public class BaseSpec {
             .addFilter(withCustomTemplate())
             .log(ALL)
             .setContentType(JSON)
-            .setBasePath("/api/v1")
             .build();
 
     public static RequestSpecification authorizedRequest(String accessToken) {

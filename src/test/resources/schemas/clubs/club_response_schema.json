@@ -16,27 +16,7 @@
     },
     "reviews": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "integer" },
-          "club": { "type": "integer" },
-          "user": {
-            "type": "object",
-            "properties": {
-              "id": { "type": "integer" },
-              "username": { "type": "string" }
-            },
-            "required": ["id", "username"]
-          },
-          "review": { "type": "string" },
-          "assessment": { "type": "integer" },
-          "readPages": { "type": "integer" },
-          "created": { "type": "string" },
-          "modified": { "type": ["string", "null"] }
-        },
-        "required": ["id", "club", "user", "review", "assessment", "readPages", "created"]
-      }
+      "items": { "$ref": "resource:/schemas/reviews/review_response_schema.json" }
     },
     "created": { "type": "string" },
     "modified": { "type": ["string", "null"] }

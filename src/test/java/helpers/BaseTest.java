@@ -25,6 +25,7 @@ public abstract class BaseTest {
 
     protected ClubModel createdClub;
     protected String username;
+    protected SuccessfulRegistrationResponseModel registeredUser;
     protected Integer userId;
     protected String accessToken;
     protected String refreshToken;
@@ -32,19 +33,24 @@ public abstract class BaseTest {
     @BeforeAll
     public static void setUp() {
         RestAssured.baseURI = System.getProperty("baseUrl", "https://book-club.qa.guru");
+        RestAssured.basePath = "/api/v1";
     }
 
     @BeforeEach
     protected void prepareTestData(TestInfo testInfo) {
         username = data.username();
+
         boolean requiresClub = testInfo.getTags().contains(CREATE_CLUB);
         boolean requiresLogin = requiresClub || testInfo.getTags().contains(LOGIN);
+
         if (requiresLogin || testInfo.getTags().contains(REGISTER)) {
             register();
         }
+
         if (requiresLogin) {
             login();
         }
+
         if (requiresClub) {
             createdClub = api.clubs.createClub(accessToken, data.randomClub());
         }
@@ -60,9 +66,8 @@ public abstract class BaseTest {
     private void register() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, TEST_PASSWORD);
 
-        SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
-
-        userId = registrationResponse.id();
+        registeredUser = api.users.register(registrationData);
+        userId = registeredUser.id();
     }
 
     private void login() {

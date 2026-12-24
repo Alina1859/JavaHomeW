@@ -22,7 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class LoginTests extends BaseApiTest {
 
     @Test
-    @Description("POST /auth/token/ с валидными учётными данными: access и refresh начинаются с ожидаемого префикса и не совпадают друг с другом.")
+    @Description("POST /auth/token/ с валидными учётными данными: "
+            + "access и refresh начинаются с ожидаемого префикса и не совпадают друг с другом.")
     @DisplayName("[API] Успешная авторизация")
     @Severity(SeverityLevel.CRITICAL)
     @Tag(REGISTER)
@@ -42,14 +43,16 @@ public class LoginTests extends BaseApiTest {
     }
 
     @Test
-    @Description("POST /auth/token/ с неверным паролем зарегистрированного пользователя возвращает 401 и сообщение об ошибке в поле detail.")
+    @Description("POST /auth/token/ с неверным паролем зарегистрированного пользователя "
+            + "возвращает 401 и сообщение об ошибке в поле detail.")
     @DisplayName("[API] Отказ в авторизации при неверном пароле")
     @Severity(SeverityLevel.NORMAL)
     @Tag(REGISTER)
     public void wrongCredentialsLoginTest() {
         LoginBodyModel loginData = new LoginBodyModel(username, TEST_PASSWORD + "-wrong");
 
-        WrongCredentialsLoginResponseModel loginResponse = api.auth.loginWrongCredentials(loginData);
+        WrongCredentialsLoginResponseModel loginResponse =
+                api.auth.loginWrongCredentials(loginData);
 
         String expectedDetailError = LOGIN_WRONG_CREDENTIALS_ERROR;
         String actualDetailError = loginResponse.detail();
@@ -60,7 +63,8 @@ public class LoginTests extends BaseApiTest {
     }
 
     @Test
-    @Description("POST /auth/token/ без поля password возвращает 400 и указывает, что пароль обязателен.")
+    @Description("POST /auth/token/ без поля password возвращает 400 и указывает, "
+            + "что пароль обязателен.")
     @DisplayName("[API] Вход без пароля")
     @Severity(SeverityLevel.NORMAL)
     public void loginWithoutPasswordTest() {

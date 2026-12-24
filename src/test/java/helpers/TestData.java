@@ -1,6 +1,7 @@
 package helpers;
 
 public final class TestData {
+
     private TestData() {}
 
     public static final String TEST_PASSWORD = "QaTestOnly_2026!";

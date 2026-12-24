@@ -1,6 +1,6 @@
 # Book Club · API- и UI-тесты
 
-20 API-тестов и один UI-тест на Java проверяют регистрацию, авторизацию, профиль пользователя и работу с книжными клубами. Контракт API описан в [Swagger](https://book-club.qa.guru/api/v1/docs/swagger/).
+21 API-тест и 6 UI-тестов на Java проверяют регистрацию, авторизацию, профиль пользователя и работу с книжными клубами. Контракт API описан в [Swagger](https://book-club.qa.guru/api/v1/docs/swagger/).
 
 ## Запуск
 
@@ -19,10 +19,10 @@
 ./gradlew test --tests tests.ClubsTests.updateClubDescriptionTest
 ```
 
-При локальном запуске UI-теста по умолчанию открывается окно Chrome. Для запуска без окна добавьте `-Dheadless=true`.
+При локальном запуске UI-тестов по умолчанию открывается окно Chrome. Для запуска без окна добавьте `-Dheadless=true`.
 
 ```bash
-./gradlew test --tests tests.ClubTests
+./gradlew test --tests tests.ClubTests --tests tests.AuthUiTests
 ```
 
 Для удалённого запуска укажите адрес Selenoid с путём `/wd/hub` в переменной окружения `SELENOID_URL` или через `-Dremote`. Данные доступа храните в секретах CI. На Selenoid по умолчанию включены VNC и запись видео, браузер запускается с окном. Версию выбирайте из доступных на сервере.
@@ -31,7 +31,7 @@
 ./gradlew test --tests tests.ClubTests -Dbrowser=chrome -DbrowserVersion=157.0 -DbrowserSize=1920x1080
 ```
 
-По умолчанию тесты обращаются к `https://book-club.qa.guru`. Для другого тестового стенда передайте адрес через `-DbaseUrl` без пути `/api/v1`. Этот путь уже задан в [BaseSpec](src/test/java/specs/BaseSpec.java).
+По умолчанию тесты обращаются к `https://book-club.qa.guru`. Для другого тестового стенда передайте адрес через `-DbaseUrl` без пути `/api/v1`. Этот путь задан в методе [BaseTest.setUp()](src/test/java/helpers/BaseTest.java).
 
 ```bash
 ./gradlew test -DbaseUrl=https://book-club.qa.guru
@@ -48,7 +48,19 @@
 | [LogoutTests](src/test/java/tests/LogoutTests.java) | 2 | Отзыв refresh-токена и выход без токена |
 | [UpdateUserTests](src/test/java/tests/UpdateUserTests.java) | 2 | Сохранение имени после PATCH и отказ при некорректном email |
 | [ClubsTests](src/test/java/tests/ClubsTests.java) | 10 | Список и пагинация, обязательные поля, создание с авторизацией и без неё, чтение, PUT, PATCH и удаление |
-| [ClubTests](src/test/java/tests/ClubTests.java) | 1 | Подготовка клуба через API, отказ при попытке владельца покинуть клуб через интерфейс и проверка членства через API |
+| [ReviewsTests](src/test/java/tests/ReviewsTests.java) | 1 | Создание отзыва через API и проверка сохранённых данных в клубе |
+| [AuthUiTests](src/test/java/tests/AuthUiTests.java) | 2 | Регистрация и вход через браузер с проверкой логина в профиле |
+| [ClubTests](src/test/java/tests/ClubTests.java) | 4 | Создание клуба через форму, вступление, выход участника и запрет выхода владельца |
+
+### Проверка отзыва
+
+[ReviewsApiClient](src/test/java/api/ReviewsApiClient.java) доступен через `api.reviews`. Метод `createReview` создаёт отзыв, а `getReview` получает его по ID. [ReviewsSpec](src/test/java/specs/reviews/ReviewsSpec.java) проверяет статус 201 для POST и 200 для GET. Оба ответа используют одну JSON-схему.
+
+```bash
+./gradlew test --tests tests.ReviewsTests
+```
+
+Тест создаёт отдельный клуб и отправляет `POST /api/v1/clubs/reviews/`. Проверяет статус 201, [схему отзыва](src/test/resources/schemas/reviews/review_response_schema.json), автора, клуб, текст, оценку и число прочитанных страниц. Повторный GET клуба подтверждает сохранение отзыва. После проверки тест удаляет клуб.
 
 ### Проверки клубов
 
@@ -65,7 +77,7 @@
 
 ### Подготовка и очистка данных
 
-Перед каждым тестом [BaseTest](src/test/java/helpers/BaseTest.java) генерирует уникальный логин. API- и UI-тесты используют общий пароль `TEST_PASSWORD` из [TestData](src/test/java/helpers/TestData.java). [BaseUiTest](src/test/java/helpers/BaseUiTest.java) настраивает Selenide и подключает Allure. После UI-теста [Attach](src/test/java/helpers/Attach.java) сохраняет скриншот и исходный код страницы, а при удалённом запуске добавляет плеер со ссылкой на `/video/<sessionId>.mp4` на сервере Selenoid. Затем браузер закрывается.
+Перед каждым тестом [BaseTest](src/test/java/helpers/BaseTest.java) генерирует уникальный логин. API- и UI-тесты используют общий пароль `TEST_PASSWORD` из [TestData](src/test/java/helpers/TestData.java). [BaseUiTest](src/test/java/helpers/BaseUiTest.java) настраивает Selenide и подключает Allure. После UI-теста [Attach](src/test/java/allure/Attach.java) сохраняет скриншот, исходный код страницы и логи консоли браузера, а при удалённом запуске добавляет плеер со ссылкой на `/video/<sessionId>.mp4` на сервере Selenoid. Затем браузер закрывается.
 
 [BaseApiTest](src/test/java/helpers/BaseApiTest.java) и `BaseUiTest` помечают сценарии тегами `api` и `ui`. Для обоих типов тестов `BaseTest` готовит данные через API по одному из тегов ниже.
 
@@ -76,7 +88,7 @@
 | `@Tag(LOGIN)` | После регистрации метод `login()` получает `accessToken` и `refreshToken`. |
 | `@Tag(CREATE_CLUB)` | После регистрации и входа создаётся клуб `createdClub`. Метод `deletePreparedClub()` удаляет его после теста. |
 
-В UI-тестах с `LOGIN` или `CREATE_CLUB` класс `BaseUiTest` записывает сессию в `localStorage` под ключом `book_club_auth`. В тесте сразу открывайте нужную страницу. Для `CREATE_CLUB` достаточно одного тега.
+В UI-тестах с `LOGIN` или `CREATE_CLUB` класс `BaseUiTest` передаёт данные пользователя и токены в [BasePage](src/test/java/pages/BasePage.java). Метод `setSession()` собирает [модель сессии](src/test/java/models/localstorage/LocalStorageAuthRequestBody.java), открывает `/favicon.ico` и записывает JSON в `localStorage` под ключом `book_club_auth`. В тесте сразу открывайте нужную страницу. Для `CREATE_CLUB` достаточно одного тега.
 
 В API-сценариях со своими данными клуба используется `@Tag(LOGIN)`. Метод `data.randomClub()` подготавливает тело запроса, а `api.clubs.createClub()` отправляет его на сервер. Тест сравнивает `owner` с сохранённым `userId`.
 
@@ -84,7 +96,8 @@
 
 ## Устройство проекта
 
-- [ApiClient](src/test/java/api/ApiClient.java) объединяет `api.auth`, `api.users` и `api.clubs`. Регистрация и обновление профиля используют `api.users`. Пути собраны в [Routes](src/test/java/api/Routes.java).
+- [ClubPage](src/test/java/pages/ClubPage.java) содержит локаторы, действия и проверки страницы клуба. Методы с `@Step` отображаются в Allure.
+- [ApiClient](src/test/java/api/ApiClient.java) объединяет `api.auth`, `api.users`, `api.clubs` и `api.reviews`. Регистрация и обновление профиля используют `api.users`. Пути собраны в [Routes](src/test/java/api/Routes.java).
 - [DataGenerator](src/test/java/helpers/DataGenerator.java) создаёт тестовые данные. UUID в логинах и названиях клубов позволяет запускать тесты на общем стенде. [TestData](src/test/java/helpers/TestData.java) хранит ожидаемые сообщения, префикс токенов и выражение для проверки IPv4.
 - [Модели](src/test/java/models) описывают тела запросов и ответов. [Спецификации](src/test/java/specs) задают параметры REST Assured, ожидаемые HTTP-коды и проверки [JSON-схем](src/test/resources/schemas). Для запросов с токеном используется `authorizedRequest(accessToken)`.
 - [Схема клуба](src/test/resources/schemas/clubs/club_response_schema.json) применяется к ответам POST, GET по ID, PUT и PATCH. Схема списка ссылается на неё через `$ref` для каждого элемента `results`.

@@ -1,10 +1,12 @@
 package tests;
 
+import api.Routes;
 import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
+import io.restassured.RestAssured;
 import models.clubs.ClubModel;
 import models.clubs.ClubsListResponseModel;
 import models.clubs.CreateClubBodyModel;
@@ -48,7 +50,8 @@ public class ClubsTests extends BaseApiTest {
     }
 
     @Test
-    @Description("Публичный GET /clubs/ без авторизации возвращает неотрицательный count и список results.")
+    @Description("Публичный GET /clubs/ без авторизации возвращает неотрицательный count "
+            + "и список results.")
     @DisplayName("[API] GET /clubs/ — ответ не null, структура валидна")
     @Severity(SeverityLevel.CRITICAL)
     public void getClubsReturns200AndValidStructure() {
@@ -63,7 +66,8 @@ public class ClubsTests extends BaseApiTest {
 
     @Test
     @Tag(LOGIN)
-    @Description("Поиск по уникальной метке возвращает один созданный клуб без ссылок на соседние страницы.")
+    @Description("Поиск по уникальной метке возвращает один созданный клуб без ссылок на "
+            + "соседние страницы.")
     @DisplayName("[API] GET /clubs/ — единственная страница содержит все найденные клубы")
     @Severity(SeverityLevel.NORMAL)
     public void getClubsCountMatchesPagination() {
@@ -85,7 +89,8 @@ public class ClubsTests extends BaseApiTest {
 
     @Test
     @Tag(LOGIN)
-    @Description("Поиск по уникальной метке возвращает созданный клуб с данными книги, владельцем, участниками, отзывами и датой создания.")
+    @Description("Поиск по уникальной метке возвращает созданный клуб с данными книги, "
+            + "владельцем, участниками, отзывами и датой создания.")
     @DisplayName("[API] GET /clubs/ — обязательные поля созданного клуба в результатах поиска")
     @Severity(SeverityLevel.NORMAL)
     public void getClubsEachClubHasRequiredFields() {
@@ -113,7 +118,8 @@ public class ClubsTests extends BaseApiTest {
 
     @Test
     @Tag(LOGIN)
-    @Description("Два клуба с общей меткой и размером страницы 1 дают две страницы с взаимными ссылками.")
+    @Description("Два клуба с общей меткой и размером страницы 1 дают две страницы с "
+            + "взаимными ссылками.")
     @DisplayName("[API] GET /clubs/ — переход между первой и последней страницами")
     @Severity(SeverityLevel.NORMAL)
     public void getClubsPaginationFieldsPresent() {
@@ -130,7 +136,7 @@ public class ClubsTests extends BaseApiTest {
             assertThat(first.previous()).isNull();
             assertThat(first.next()).isNotBlank();
             URI next = URI.create(first.next());
-            assertThat(next.getPath()).isEqualTo("/api/v1/clubs/");
+            assertThat(next.getPath()).isEqualTo(RestAssured.basePath + Routes.CLUBS);
             assertThat(next.getQuery().split("&"))
                     .containsExactlyInAnyOrder("page=2", "page_size=1", "search=" + search);
         });
@@ -140,7 +146,7 @@ public class ClubsTests extends BaseApiTest {
             assertThat(last.results()).hasSize(1);
             assertThat(last.previous()).isNotBlank();
             URI previous = URI.create(last.previous());
-            assertThat(previous.getPath()).isEqualTo("/api/v1/clubs/");
+            assertThat(previous.getPath()).isEqualTo(RestAssured.basePath + Routes.CLUBS);
             assertThat(previous.getQuery().split("&"))
                     .containsExactlyInAnyOrder("page_size=1", "search=" + search);
             assertThat(last.next()).isNull();
@@ -194,7 +200,8 @@ public class ClubsTests extends BaseApiTest {
     @Severity(SeverityLevel.CRITICAL)
     @Tag(LOGIN)
     @DisplayName("[API] Полное обновление клуба")
-    @Description("PUT /clubs/{id}/ заменяет все редактируемые поля. GET подтверждает сохранение изменений.")
+    @Description("PUT /clubs/{id}/ заменяет все редактируемые поля. "
+            + "GET подтверждает сохранение изменений.")
     public void updateClubTest() {
         ClubModel club = createTestClub(clubData);
         CreateClubBodyModel updateData = data.updatedClub();
@@ -221,10 +228,12 @@ public class ClubsTests extends BaseApiTest {
     @Severity(SeverityLevel.CRITICAL)
     @Tag(LOGIN)
     @DisplayName("[API] Частичное обновление описания клуба")
-    @Description("PATCH /clubs/{id}/ сохраняет новое описание без изменения данных книги, ссылки и владельца.")
+    @Description("PATCH /clubs/{id}/ сохраняет новое описание без изменения данных книги, "
+            + "ссылки и владельца.")
     public void updateClubDescriptionTest() {
         ClubModel club = createTestClub(clubData);
-        UpdateClubDescriptionBodyModel patch = new UpdateClubDescriptionBodyModel("Встречаемся по субботам");
+        UpdateClubDescriptionBodyModel patch =
+                new UpdateClubDescriptionBodyModel("Встречаемся по субботам");
 
         ClubModel updated = api.clubs.updateClubDescription(accessToken, club.id(), patch);
 
@@ -247,7 +256,8 @@ public class ClubsTests extends BaseApiTest {
     @Severity(SeverityLevel.CRITICAL)
     @Tag(LOGIN)
     @DisplayName("[API] Удаление клуба владельцем")
-    @Description("DELETE /clubs/{id}/ возвращает 204 без тела. Повторный GET по тому же ID возвращает 404.")
+    @Description("DELETE /clubs/{id}/ возвращает 204 без тела. "
+            + "Повторный GET по тому же ID возвращает 404.")
     public void deleteClubTest() {
         ClubModel club = createTestClub(clubData);
         int id = club.id();

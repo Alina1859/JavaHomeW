@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 public class LogoutTests extends BaseApiTest {
 
     @Test
-    @Description("POST /auth/logout/ возвращает 200. Попытка обновить сессию через POST /auth/token/refresh/ с тем же токеном возвращает 401.")
+    @Description("POST /auth/logout/ возвращает 200. "
+            + "Попытка обновить сессию через POST /auth/token/refresh/ с тем же токеном возвращает 401.")
     @DisplayName("[API] Выход и отзыв refresh-токена")
     @Severity(SeverityLevel.CRITICAL)
     @Tag(LOGIN)

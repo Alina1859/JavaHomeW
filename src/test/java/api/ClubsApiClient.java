@@ -10,10 +10,10 @@ import static io.restassured.RestAssured.given;
 import static specs.BaseSpec.authorizedRequest;
 import static specs.BaseSpec.baseRequestSpec;
 import static specs.clubs.ClubsSpec.clubNotFoundResponseSpec;
+import static specs.clubs.ClubsSpec.noContentResponseSpec;
 import static specs.clubs.ClubsSpec.successfulClubResponseSpec;
 import static specs.clubs.ClubsSpec.successfulClubsListResponseSpec;
 import static specs.clubs.ClubsSpec.successfulCreateClubResponseSpec;
-import static specs.clubs.ClubsSpec.successfulDeleteClubResponseSpec;
 import static specs.clubs.ClubsSpec.unauthorizedCreateClubResponseSpec;
 
 public class ClubsApiClient {
@@ -25,7 +25,8 @@ public class ClubsApiClient {
                 .get(Routes.CLUBS)
                 .then()
                 .spec(successfulClubsListResponseSpec)
-                .extract().as(ClubsListResponseModel.class);
+                .extract()
+                .as(ClubsListResponseModel.class);
     }
 
     @Step("[API] Поиск клубов по запросу {search}, страница {page}, размер {pageSize}")
@@ -38,7 +39,8 @@ public class ClubsApiClient {
                 .get(Routes.CLUBS)
                 .then()
                 .spec(successfulClubsListResponseSpec)
-                .extract().as(ClubsListResponseModel.class);
+                .extract()
+                .as(ClubsListResponseModel.class);
     }
 
     @Step("[API] Создание клуба POST " + Routes.CLUBS)
@@ -49,7 +51,8 @@ public class ClubsApiClient {
                 .post(Routes.CLUBS)
                 .then()
                 .spec(successfulCreateClubResponseSpec)
-                .extract().as(ClubModel.class);
+                .extract()
+                .as(ClubModel.class);
     }
 
     @Step("[API] Попытка создать клуб без авторизации POST " + Routes.CLUBS)
@@ -69,7 +72,8 @@ public class ClubsApiClient {
                 .get(Routes.CLUB_BY_ID, id)
                 .then()
                 .spec(successfulClubResponseSpec)
-                .extract().as(ClubModel.class);
+                .extract()
+                .as(ClubModel.class);
     }
 
     @Step("[API] Полностью обновить клуб {id}")
@@ -80,18 +84,33 @@ public class ClubsApiClient {
                 .put(Routes.CLUB_BY_ID, id)
                 .then()
                 .spec(successfulClubResponseSpec)
-                .extract().as(ClubModel.class);
+                .extract()
+                .as(ClubModel.class);
     }
 
     @Step("[API] Изменить описание клуба {id}")
-    public ClubModel updateClubDescription(String accessToken, int id, UpdateClubDescriptionBodyModel body) {
+    public ClubModel updateClubDescription(
+            String accessToken,
+            int id,
+            UpdateClubDescriptionBodyModel body
+    ) {
         return authorizedRequest(accessToken)
                 .body(body)
                 .when()
                 .patch(Routes.CLUB_BY_ID, id)
                 .then()
                 .spec(successfulClubResponseSpec)
-                .extract().as(ClubModel.class);
+                .extract()
+                .as(ClubModel.class);
+    }
+
+    @Step("[API] Вступить в клуб {id}")
+    public void joinClub(String accessToken, int id) {
+        authorizedRequest(accessToken)
+                .when()
+                .post(Routes.CLUB_MEMBERSHIP, id)
+                .then()
+                .spec(noContentResponseSpec);
     }
 
     @Step("[API] Удалить клуб {id}")
@@ -100,7 +119,7 @@ public class ClubsApiClient {
                 .when()
                 .delete(Routes.CLUB_BY_ID, id)
                 .then()
-                .spec(successfulDeleteClubResponseSpec);
+                .spec(noContentResponseSpec);
     }
 
     @Step("[API] Проверить, что клуб {id} больше не доступен (404)")

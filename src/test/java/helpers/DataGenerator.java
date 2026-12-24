@@ -7,6 +7,7 @@ import java.time.Year;
 import java.util.UUID;
 
 public class DataGenerator {
+
     private final Faker faker = new Faker();
 
     public String username() {
@@ -37,8 +38,11 @@ public class DataGenerator {
 
     public CreateClubBodyModel updatedClub() {
         return new CreateClubBodyModel(
-                uniqueTitle("Пикник на обочине"), "Аркадий и Борис Стругацкие", 1972,
-                "Обсуждаем финал повести", "https://t.me/qa_guru_chat"
+                uniqueTitle("Я и бал"),
+                "Анастасия Волочкова",
+                2009,
+                "Обсуждаем жизнь за кулисами балета",
+                "https://t.me/qa_guru_chat"
         );
     }
 

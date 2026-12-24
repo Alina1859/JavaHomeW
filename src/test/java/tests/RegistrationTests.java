@@ -23,13 +23,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class RegistrationTests extends BaseApiTest {
 
     @Test
-    @Description("POST /users/register/ возвращает 201, положительный id, переданный username, пустые поля профиля и корректный IPv4-адрес.")
+    @Description("POST /users/register/ возвращает 201, "
+            + "положительный id, переданный username, пустые поля профиля и корректный IPv4-адрес.")
     @DisplayName("[API] Успешная регистрация")
     @Severity(SeverityLevel.CRITICAL)
     public void successfulRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, TEST_PASSWORD);
 
-        SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
+        SuccessfulRegistrationResponseModel registrationResponse =
+                api.users.register(registrationData);
 
         step("Проверяем ID и логин нового пользователя", () -> {
             assertThat(registrationResponse.id()).isGreaterThan(0);
@@ -48,7 +50,8 @@ public class RegistrationTests extends BaseApiTest {
     }
 
     @Test
-    @Description("POST /users/register/ с уже зарегистрированным username возвращает 400 и сообщение о занятом имени.")
+    @Description("POST /users/register/ с уже зарегистрированным username возвращает 400 "
+            + "и сообщение о занятом имени.")
     @DisplayName("[API] Регистрация с занятым именем")
     @Severity(SeverityLevel.NORMAL)
     @Tag(REGISTER)
@@ -63,7 +66,8 @@ public class RegistrationTests extends BaseApiTest {
     }
 
     @Test
-    @Description("POST /users/register/ без поля username возвращает 400 и указывает, что имя пользователя обязательно.")
+    @Description("POST /users/register/ без поля username возвращает 400 и указывает, "
+            + "что имя пользователя обязательно.")
     @DisplayName("[API] Регистрация без имени пользователя")
     @Severity(SeverityLevel.NORMAL)
     public void registrationWithoutUsernameTest() {

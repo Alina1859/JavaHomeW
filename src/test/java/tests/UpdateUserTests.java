@@ -21,7 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class UpdateUserTests extends BaseApiTest {
 
     @Test
-    @Description("PATCH /users/me/ возвращает обновлённое имя. Последующий GET /users/me/ подтверждает, что имя сохранилось у того же пользователя.")
+    @Description("PATCH /users/me/ возвращает обновлённое имя. "
+            + "Последующий GET /users/me/ подтверждает, что имя сохранилось у того же пользователя.")
     @DisplayName("[API] Изменение имени в профиле")
     @Severity(SeverityLevel.NORMAL)
     @Tag(LOGIN)
@@ -29,7 +30,8 @@ public class UpdateUserTests extends BaseApiTest {
         String firstName = data.firstName();
         UpdateFirstNameBodyModel updateData = new UpdateFirstNameBodyModel(firstName);
 
-        UserProfileResponseModel updatedProfile = api.users.updateFirstName(accessToken, updateData);
+        UserProfileResponseModel updatedProfile =
+                api.users.updateFirstName(accessToken, updateData);
 
         step("Проверяем логин и новое имя в ответе на PATCH", () -> {
             assertThat(updatedProfile.username()).isEqualTo(username);
@@ -45,7 +47,8 @@ public class UpdateUserTests extends BaseApiTest {
     }
 
     @Test
-    @Description("PATCH /users/me/ с email без символа @ возвращает 400 и сообщение о неверном формате адреса в поле email.")
+    @Description("PATCH /users/me/ с email без символа @ возвращает 400 и сообщение о "
+            + "неверном формате адреса в поле email.")
     @DisplayName("[API] Обновление профиля с некорректным email")
     @Severity(SeverityLevel.NORMAL)
     @Tag(LOGIN)
@@ -53,7 +56,8 @@ public class UpdateUserTests extends BaseApiTest {
         String invalidEmail = data.invalidEmail();
         UpdateEmailBodyModel updateData = new UpdateEmailBodyModel(invalidEmail);
 
-        InvalidEmailResponseModel response = api.users.updateWithInvalidEmail(accessToken, updateData);
+        InvalidEmailResponseModel response =
+                api.users.updateWithInvalidEmail(accessToken, updateData);
 
         step("Проверяем сообщение о неверном формате почты", () -> {
             assertThat(response.email()).contains(INVALID_EMAIL_ERROR);

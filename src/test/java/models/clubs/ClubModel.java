@@ -1,5 +1,7 @@
 package models.clubs;
 
+import models.reviews.ReviewModel;
+
 import java.util.List;
 
 public record ClubModel(
