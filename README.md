@@ -4,7 +4,7 @@
 
 ## Запуск
 
-Нужны JDK 17 и доступ к учебному API. Gradle Wrapper при первом запуске скачает Gradle 9.6.0 и зависимости проекта. На Windows используйте `gradlew.bat` вместо `./gradlew`.
+Нужны JDK 21 и доступ к учебному API. Gradle Wrapper при первом запуске скачает Gradle 9.6.0 и зависимости проекта. На Windows используйте `gradlew.bat` вместо `./gradlew`.
 
 Запуск всего набора с очисткой предыдущих результатов
 
@@ -104,7 +104,7 @@
 
 ## Отчёты и CI
 
-После запуска откройте `build/reports/tests/test/index.html`. XML-результаты для Jenkins находятся в `build/test-results/test/`. Для запуска в Jenkins без графического окружения используйте JDK 17 и `./gradlew clean test -Dheadless=true`.
+После запуска откройте `build/reports/tests/test/index.html`. XML-результаты для Jenkins находятся в `build/test-results/test/`. Для запуска в Jenkins без графического окружения используйте JDK 21 и `./gradlew clean test -Dheadless=true`.
 
 Для просмотра Allure установите Node.js и npm. После `./gradlew clean test` выполните из корня проекта
 
