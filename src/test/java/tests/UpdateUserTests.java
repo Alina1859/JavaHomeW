@@ -1,6 +1,6 @@
 package tests;
 
-import helpers.BaseTest;
+import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -18,7 +18,7 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Профиль пользователя")
-public class UpdateUserTests extends BaseTest {
+public class UpdateUserTests extends BaseApiTest {
 
     @Test
     @Description("PATCH /users/me/ возвращает обновлённое имя. Последующий GET /users/me/ подтверждает, что имя сохранилось у того же пользователя.")

@@ -1,6 +1,6 @@
 package tests;
 
-import helpers.BaseTest;
+import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -14,11 +14,12 @@ import org.junit.jupiter.api.Test;
 
 import static helpers.TestData.LOGIN_TOKEN_PREFIX;
 import static helpers.TestData.LOGIN_WRONG_CREDENTIALS_ERROR;
+import static helpers.TestData.TEST_PASSWORD;
 import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Авторизация")
-public class LoginTests extends BaseTest {
+public class LoginTests extends BaseApiTest {
 
     @Test
     @Description("POST /auth/token/ с валидными учётными данными: access и refresh начинаются с ожидаемого префикса и не совпадают друг с другом.")
@@ -26,7 +27,7 @@ public class LoginTests extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Tag(REGISTER)
     public void successfulLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
+        LoginBodyModel loginData = new LoginBodyModel(username, TEST_PASSWORD);
 
         SuccessfulLoginResponseModel loginResponse = api.auth.login(loginData);
 
@@ -46,7 +47,7 @@ public class LoginTests extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     @Tag(REGISTER)
     public void wrongCredentialsLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password + "-wrong");
+        LoginBodyModel loginData = new LoginBodyModel(username, TEST_PASSWORD + "-wrong");
 
         WrongCredentialsLoginResponseModel loginResponse = api.auth.loginWrongCredentials(loginData);
 

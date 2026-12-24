@@ -26,6 +26,7 @@ dependencies {
     testImplementation(
             "org.junit.jupiter:junit-jupiter:$junitVersion",
             "org.slf4j:slf4j-simple:$slf4jVersion",
+            "com.codeborne:selenide:7.19.1",
             "net.datafaker:datafaker:$datafakerVersion",
             "io.rest-assured:rest-assured:$restAssuredVersion",
             "io.rest-assured:json-schema-validator:$restAssuredVersion",
@@ -33,6 +34,7 @@ dependencies {
             "org.assertj:assertj-core:$assertjVersion",
             "tools.jackson.core:jackson-databind:3.1.0")
     testImplementation "io.qameta.allure:allure-rest-assured:$allureAdapterVersion"
+    testImplementation "io.qameta.allure:allure-selenide:$allureAdapterVersion"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
@@ -46,9 +48,11 @@ allure {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
-    def baseUrl = providers.systemProperty('baseUrl')
-    if (baseUrl.isPresent()) {
-        systemProperty 'baseUrl', baseUrl.get()
+    ['baseUrl', 'remote', 'browser', 'browserVersion', 'headless', 'browserSize'].each { key ->
+        def value = providers.systemProperty(key)
+        if (value.isPresent()) {
+            systemProperty key, value.get()
+        }
     }
     // Состояние учебного API меняется независимо от исходников.
     outputs.upToDateWhen { false }

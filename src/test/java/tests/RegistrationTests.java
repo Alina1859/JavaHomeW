@@ -1,6 +1,6 @@
 package tests;
 
-import helpers.BaseTest;
+import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -15,18 +15,19 @@ import org.junit.jupiter.api.Test;
 import static helpers.TestData.REGISTRATION_EXISTING_USER_ERROR;
 import static helpers.TestData.REGISTRATION_IP_REGEXP;
 import static helpers.TestData.REQUIRED_FIELD_ERROR;
+import static helpers.TestData.TEST_PASSWORD;
 import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Регистрация")
-public class RegistrationTests extends BaseTest {
+public class RegistrationTests extends BaseApiTest {
 
     @Test
     @Description("POST /users/register/ возвращает 201, положительный id, переданный username, пустые поля профиля и корректный IPv4-адрес.")
     @DisplayName("[API] Успешная регистрация")
     @Severity(SeverityLevel.CRITICAL)
     public void successfulRegistrationTest() {
-        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, TEST_PASSWORD);
 
         SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
 
@@ -52,7 +53,7 @@ public class RegistrationTests extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     @Tag(REGISTER)
     public void existingUserWrongRegistrationTest() {
-        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
+        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, TEST_PASSWORD);
 
         RegistrationErrorResponseModel response = api.users.registerExistingUser(registrationData);
 
@@ -66,7 +67,7 @@ public class RegistrationTests extends BaseTest {
     @DisplayName("[API] Регистрация без имени пользователя")
     @Severity(SeverityLevel.NORMAL)
     public void registrationWithoutUsernameTest() {
-        RegistrationErrorResponseModel response = api.users.registerWithoutUsername(password);
+        RegistrationErrorResponseModel response = api.users.registerWithoutUsername(TEST_PASSWORD);
 
         step("Проверяем сообщение об обязательном логине", () -> {
             assertThat(response.username()).contains(REQUIRED_FIELD_ERROR);

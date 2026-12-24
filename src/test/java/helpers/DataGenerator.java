@@ -13,10 +13,6 @@ public class DataGenerator {
         return "qa_" + UUID.randomUUID();
     }
 
-    public String password() {
-        return faker.credentials().password();
-    }
-
     public String firstName() {
         return faker.name().firstName();
     }

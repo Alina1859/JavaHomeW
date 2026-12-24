@@ -1,6 +1,6 @@
 package tests;
 
-import helpers.BaseTest;
+import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Feature("Выход из аккаунта")
-public class LogoutTests extends BaseTest {
+public class LogoutTests extends BaseApiTest {
 
     @Test
     @Description("POST /auth/logout/ возвращает 200. Попытка обновить сессию через POST /auth/token/refresh/ с тем же токеном возвращает 401.")

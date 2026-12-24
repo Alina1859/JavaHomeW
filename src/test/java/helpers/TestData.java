@@ -3,6 +3,8 @@ package helpers;
 public final class TestData {
     private TestData() {}
 
+    public static final String TEST_PASSWORD = "QaTestOnly_2026!";
+
     public static final String REQUIRED_FIELD_ERROR = "This field is required.";
     public static final String INVALID_EMAIL_ERROR = "Enter a valid email address.";
 

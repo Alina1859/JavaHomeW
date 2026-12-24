@@ -1,6 +1,6 @@
 package tests;
 
-import helpers.BaseTest;
+import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -23,7 +23,7 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Клубы")
-public class ClubsTests extends BaseTest {
+public class ClubsTests extends BaseApiTest {
 
     private final CreateClubBodyModel clubData = data.randomClub();
     private final List<Integer> clubIds = new ArrayList<>();
