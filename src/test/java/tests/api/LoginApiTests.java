@@ -1,4 +1,4 @@
-package tests;
+package tests.api;
 
 import helpers.BaseApiTest;
 import io.qameta.allure.Description;
@@ -19,7 +19,7 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Авторизация")
-public class LoginTests extends BaseApiTest {
+public class LoginApiTests extends BaseApiTest {
 
     @Test
     @Description("POST /auth/token/ с валидными учётными данными: "
@@ -54,11 +54,8 @@ public class LoginTests extends BaseApiTest {
         WrongCredentialsLoginResponseModel loginResponse =
                 api.auth.loginWrongCredentials(loginData);
 
-        String expectedDetailError = LOGIN_WRONG_CREDENTIALS_ERROR;
-        String actualDetailError = loginResponse.detail();
-
         step("Проверяем сообщение об ошибке при неверном пароле", () -> {
-            assertThat(actualDetailError).isEqualTo(expectedDetailError);
+            assertThat(loginResponse.detail()).isEqualTo(LOGIN_WRONG_CREDENTIALS_ERROR);
         });
     }
 

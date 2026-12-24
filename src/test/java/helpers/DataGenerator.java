@@ -1,6 +1,7 @@
 package helpers;
 
 import models.clubs.CreateClubBodyModel;
+import models.reviews.CreateReviewBodyModel;
 import net.datafaker.Faker;
 
 import java.time.Year;
@@ -43,6 +44,15 @@ public class DataGenerator {
                 2009,
                 "Обсуждаем жизнь за кулисами балета",
                 "https://t.me/qa_guru_chat"
+        );
+    }
+
+    public CreateReviewBodyModel reviewForClub(int clubId) {
+        return new CreateReviewBodyModel(
+                clubId,
+                "Особенно понравилась первая глава.",
+                5,
+                42
         );
     }
 

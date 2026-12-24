@@ -1,4 +1,4 @@
-package tests;
+package tests.api;
 
 import api.Routes;
 import helpers.BaseApiTest;
@@ -11,13 +11,11 @@ import models.clubs.ClubModel;
 import models.clubs.ClubsListResponseModel;
 import models.clubs.CreateClubBodyModel;
 import models.clubs.UpdateClubDescriptionBodyModel;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,21 +23,9 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Клубы")
-public class ClubsTests extends BaseApiTest {
+public class ClubApiTests extends BaseApiTest {
 
     private final CreateClubBodyModel clubData = data.randomClub();
-    private final List<Integer> clubIds = new ArrayList<>();
-
-    private ClubModel createTestClub(CreateClubBodyModel body) {
-        ClubModel club = api.clubs.createClub(accessToken, body);
-        clubIds.add(club.id());
-        return club;
-    }
-
-    @AfterEach
-    void deleteTestClubs() {
-        clubIds.forEach(id -> api.clubs.deleteClub(accessToken, id));
-    }
 
     @Test
     @Description("POST /clubs/ с корректными данными без токена возвращает 401.")
@@ -54,7 +40,7 @@ public class ClubsTests extends BaseApiTest {
             + "и список results.")
     @DisplayName("[API] GET /clubs/ — ответ не null, структура валидна")
     @Severity(SeverityLevel.CRITICAL)
-    public void getClubsReturns200AndValidStructure() {
+    public void getClubsResponseStructureTest() {
         ClubsListResponseModel response = api.clubs.getClubs();
 
         step("Проверяем структуру списка клубов и неотрицательное количество записей", () -> {
@@ -70,7 +56,7 @@ public class ClubsTests extends BaseApiTest {
             + "соседние страницы.")
     @DisplayName("[API] GET /clubs/ — единственная страница содержит все найденные клубы")
     @Severity(SeverityLevel.NORMAL)
-    public void getClubsCountMatchesPagination() {
+    public void getClubsSinglePageTest() {
         String search = UUID.randomUUID().toString();
         ClubModel club = createTestClub(data.randomClub("Книга " + search));
 
@@ -93,7 +79,7 @@ public class ClubsTests extends BaseApiTest {
             + "владельцем, участниками, отзывами и датой создания.")
     @DisplayName("[API] GET /clubs/ — обязательные поля созданного клуба в результатах поиска")
     @Severity(SeverityLevel.NORMAL)
-    public void getClubsEachClubHasRequiredFields() {
+    public void getClubsRequiredFieldsTest() {
         String search = UUID.randomUUID().toString();
         CreateClubBodyModel expected = data.randomClub("Книга " + search);
         ClubModel created = createTestClub(expected);
@@ -122,7 +108,7 @@ public class ClubsTests extends BaseApiTest {
             + "взаимными ссылками.")
     @DisplayName("[API] GET /clubs/ — переход между первой и последней страницами")
     @Severity(SeverityLevel.NORMAL)
-    public void getClubsPaginationFieldsPresent() {
+    public void getClubsPaginationTest() {
         String search = UUID.randomUUID().toString();
         ClubModel firstClub = createTestClub(data.randomClub("Том 1 " + search));
         ClubModel secondClub = createTestClub(data.randomClub("Том 2 " + search));
@@ -262,8 +248,7 @@ public class ClubsTests extends BaseApiTest {
         ClubModel club = createTestClub(clubData);
         int id = club.id();
 
-        api.clubs.deleteClub(accessToken, id);
-        clubIds.remove(Integer.valueOf(id));
+        deleteTestClub(id);
 
         api.clubs.checkClubNotFound(id);
     }

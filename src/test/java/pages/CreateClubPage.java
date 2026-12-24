@@ -1,7 +1,11 @@
 package pages;
 
+import api.Routes;
+import com.codeborne.selenide.ElementsCollection;
+import com.codeborne.selenide.SelenideElement;
 import io.qameta.allure.Step;
 import models.clubs.CreateClubBodyModel;
+import org.openqa.selenium.By;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
@@ -11,27 +15,39 @@ import static com.codeborne.selenide.Selenide.open;
 
 public class CreateClubPage extends BasePage {
 
+    private final SelenideElement
+            createClubLink = $("[data-testid=create-club-link]"),
+            bookTitleInput = $("#bookTitle"),
+            bookAuthorsInput = $("#bookAuthors"),
+            publicationYearInput = $("#publicationYear"),
+            descriptionInput = $("#description"),
+            telegramChatLinkInput = $("#telegramChatLink"),
+            createClubButton = $(".club-form .submit-btn"),
+            searchInput = $(".search-input");
+    private final ElementsCollection clubCards = $$(".club-card");
+    private final By openClubButton = By.cssSelector(".open-btn");
+
     @Step("[UI] Открываем форму создания клуба с главной страницы")
     public CreateClubPage openFromHome() {
-        open("/");
-        $("[data-testid=create-club-link]").click();
+        open(Routes.Ui.HOME);
+        createClubLink.click();
         return this;
     }
 
     @Step("[UI] Заполняем форму и создаём клуб")
     public void submit(CreateClubBodyModel book) {
-        $("#bookTitle").setValue(book.bookTitle());
-        $("#bookAuthors").setValue(book.bookAuthors());
-        $("#publicationYear").setValue(book.publicationYear().toString());
-        $("#description").setValue(book.description());
-        $("#telegramChatLink").setValue(book.telegramChatLink());
-        $(".club-form .submit-btn").click();
-        $(".search-input").shouldBe(visible);
+        bookTitleInput.setValue(book.bookTitle());
+        bookAuthorsInput.setValue(book.bookAuthors());
+        publicationYearInput.setValue(book.publicationYear().toString());
+        descriptionInput.setValue(book.description());
+        telegramChatLinkInput.setValue(book.telegramChatLink());
+        createClubButton.click();
+        searchInput.shouldBe(visible);
     }
 
     @Step("[UI] Находим созданный клуб в списке и открываем его")
     public void openCreatedClub(String title) {
-        $(".search-input").setValue(title).pressEnter();
-        $$(".club-card").findBy(text(title)).$(".open-btn").click();
+        searchInput.setValue(title).pressEnter();
+        clubCards.findBy(text(title)).$(openClubButton).click();
     }
 }

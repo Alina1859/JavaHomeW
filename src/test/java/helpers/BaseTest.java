@@ -3,6 +3,7 @@ package helpers;
 import api.ApiClient;
 import io.restassured.RestAssured;
 import models.clubs.ClubModel;
+import models.clubs.CreateClubBodyModel;
 import models.login.LoginBodyModel;
 import models.login.SuccessfulLoginResponseModel;
 import models.registration.RegistrationBodyModel;
@@ -12,7 +13,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import static helpers.TestData.TEST_PASSWORD;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public abstract class BaseTest {
 
@@ -22,6 +27,8 @@ public abstract class BaseTest {
 
     protected final ApiClient api = new ApiClient();
     protected final DataGenerator data = new DataGenerator();
+
+    private final Map<Integer, String> clubOwnerTokens = new LinkedHashMap<>();
 
     protected ClubModel createdClub;
     protected String username;
@@ -52,15 +59,33 @@ public abstract class BaseTest {
         }
 
         if (requiresClub) {
-            createdClub = api.clubs.createClub(accessToken, data.randomClub());
+            createdClub = createTestClub(data.randomClub());
         }
     }
 
+    protected ClubModel createTestClub(CreateClubBodyModel body) {
+        return createTestClub(accessToken, body);
+    }
+
+    protected ClubModel createTestClub(String ownerToken, CreateClubBodyModel body) {
+        ClubModel club = api.clubs.createClub(ownerToken, body);
+        trackClubForCleanup(club, ownerToken);
+        return club;
+    }
+
+    protected void trackClubForCleanup(ClubModel club, String ownerToken) {
+        clubOwnerTokens.put(club.id(), ownerToken);
+    }
+
+    protected void deleteTestClub(int clubId) {
+        api.clubs.deleteClub(clubOwnerTokens.get(clubId), clubId);
+        clubOwnerTokens.remove(clubId);
+    }
+
     @AfterEach
-    protected void deletePreparedClub() {
-        if (createdClub != null) {
-            api.clubs.deleteClub(accessToken, createdClub.id());
-        }
+    protected void deleteTestClubs() {
+        assertAll("Удаление тестовых клубов", clubOwnerTokens.entrySet().stream()
+                .map(entry -> () -> api.clubs.deleteClub(entry.getValue(), entry.getKey())));
     }
 
     private void register() {

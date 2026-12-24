@@ -1,5 +1,6 @@
 package pages;
 
+import api.Routes;
 import models.localstorage.LocalStorageAuthRequestBody;
 import models.localstorage.UserData;
 import models.registration.SuccessfulRegistrationResponseModel;
@@ -29,7 +30,7 @@ public abstract class BasePage {
     }
 
     private static void openFavicon() {
-        open("/favicon.ico");
+        open(Routes.Ui.FAVICON);
     }
 
     private static void setLocalStorage(String key, String value) {

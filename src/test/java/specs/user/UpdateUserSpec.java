@@ -1,23 +1,16 @@
 package specs.user;
 
-import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
 
-import static io.restassured.filter.log.LogDetail.ALL;
 import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
 import static java.net.HttpURLConnection.HTTP_OK;
+import static specs.BaseSpec.responseWithSchema;
 
 public class UpdateUserSpec {
 
     public static final ResponseSpecification profileResponseSpec =
-            new ResponseSpecBuilder()
-                .log(ALL)
-                .expectStatusCode(HTTP_OK)
-                .build();
+            responseWithSchema(HTTP_OK, "schemas/user/user_profile_response_schema.json");
 
     public static final ResponseSpecification invalidEmailResponseSpec =
-            new ResponseSpecBuilder()
-                .log(ALL)
-                .expectStatusCode(HTTP_BAD_REQUEST)
-                .build();
+            responseWithSchema(HTTP_BAD_REQUEST, "schemas/user/invalid_email_response_schema.json");
 }

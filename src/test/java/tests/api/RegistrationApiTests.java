@@ -1,4 +1,4 @@
-package tests;
+package tests.api;
 
 import helpers.BaseApiTest;
 import io.qameta.allure.Description;
@@ -20,7 +20,7 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Регистрация")
-public class RegistrationTests extends BaseApiTest {
+public class RegistrationApiTests extends BaseApiTest {
 
     @Test
     @Description("POST /users/register/ возвращает 201, "

@@ -1,5 +1,6 @@
 package pages;
 
+import api.Routes;
 import com.codeborne.selenide.SelenideElement;
 import io.qameta.allure.Step;
 
@@ -11,14 +12,16 @@ import static com.codeborne.selenide.Selenide.open;
 
 public class ClubPage extends BasePage {
 
-    private final SelenideElement header = $(".club-details .club-header");
-    private final SelenideElement joinButton = $(".club-actions .join-btn");
-    private final SelenideElement leaveButton = $(".club-actions .leave-btn");
-    private final SelenideElement error = $(".club-details .error");
+    private final SelenideElement
+            header = $(".club-details .club-header"),
+            joinButton = $(".club-actions .join-btn"),
+            leaveButton = $(".club-actions .leave-btn"),
+            error = $(".club-details .error"),
+            searchInput = $(".search-input");
 
     @Step("[UI] Открываем клуб с ID {clubId}")
     public ClubPage openPageById(int clubId) {
-        open("/clubs/" + clubId);
+        open(Routes.Ui.clubById(clubId));
         return this;
     }
 
@@ -37,7 +40,7 @@ public class ClubPage extends BasePage {
 
     @Step("[UI] Проверяем возврат к списку клубов после выхода")
     public void checkReturnToList() {
-        $(".search-input").shouldBe(visible);
+        searchInput.shouldBe(visible);
     }
 
     @Step("[UI] Нажимаем «Покинуть клуб» и подтверждаем выход")

@@ -1,4 +1,4 @@
-package tests;
+package tests.api;
 
 import helpers.BaseApiTest;
 import io.qameta.allure.Description;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Feature("Выход из аккаунта")
-public class LogoutTests extends BaseApiTest {
+public class LogoutApiTests extends BaseApiTest {
 
     @Test
     @Description("POST /auth/logout/ возвращает 200. "

@@ -1,4 +1,4 @@
-package tests;
+package tests.api;
 
 import helpers.BaseApiTest;
 import io.qameta.allure.Description;
@@ -18,7 +18,7 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Профиль пользователя")
-public class UpdateUserTests extends BaseApiTest {
+public class UpdateUserApiTests extends BaseApiTest {
 
     @Test
     @Description("PATCH /users/me/ возвращает обновлённое имя. "

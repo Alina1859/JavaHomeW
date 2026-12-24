@@ -1,4 +1,4 @@
-package tests;
+package tests.ui;
 
 import helpers.BaseUiTest;
 import io.qameta.allure.Description;
@@ -10,19 +10,10 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import pages.AuthPage;
 
-@Feature("Регистрация и вход")
-public class AuthUiTests extends BaseUiTest {
+@Feature("Авторизация")
+public class LoginUiTests extends BaseUiTest {
 
     private final AuthPage authPage = new AuthPage();
-
-    @Test
-    @DisplayName("[UI] Регистрация нового пользователя")
-    @Description("После отправки формы регистрации пользователь видит свой логин в профиле.")
-    @Severity(SeverityLevel.CRITICAL)
-    public void registerUserViaUiTest() {
-        authPage.register(username)
-                .checkProfile(username);
-    }
 
     @Test
     @Tag(REGISTER)

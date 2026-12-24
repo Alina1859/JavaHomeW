@@ -1,4 +1,4 @@
-package tests;
+package tests.ui;
 
 import helpers.BaseUiTest;
 import io.qameta.allure.Description;
@@ -19,32 +19,27 @@ import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Клубы")
-public class ClubTests extends BaseUiTest {
+public class ClubUiTests extends BaseUiTest {
 
     private final CreateClubPage createClubPage = new CreateClubPage();
     private ClubModel otherClub;
-    private String ownerToken;
     private String submittedTitle;
 
     private void prepareOtherClub() {
         String ownerName = data.username();
         api.users.register(new RegistrationBodyModel(ownerName, TEST_PASSWORD));
-        ownerToken = api.auth.login(new LoginBodyModel(ownerName, TEST_PASSWORD)).access();
-        otherClub = api.clubs.createClub(ownerToken, data.randomClub());
+        String ownerToken = api.auth.login(new LoginBodyModel(ownerName, TEST_PASSWORD)).access();
+        otherClub = createTestClub(ownerToken, data.randomClub());
     }
 
     @AfterEach
-    void cleanUpClubs() {
-        if (otherClub != null) {
-            api.clubs.deleteClub(ownerToken, otherClub.id());
-        }
-
+    void findClubAfterFailedSubmission() {
         // Если тест упал до получения ID, ищем только свой клуб по уникальному названию.
         if (submittedTitle != null && createdClub == null) {
             api.clubs.searchClubs(username, 1, 2).results().stream()
                     .filter(item -> userId.equals(item.owner()))
                     .filter(item -> submittedTitle.equals(item.bookTitle()))
-                    .forEach(item -> api.clubs.deleteClub(accessToken, item.id()));
+                    .forEach(item -> trackClubForCleanup(item, accessToken));
         }
     }
 
@@ -71,6 +66,8 @@ public class ClubTests extends BaseUiTest {
             assertThat(found.bookTitle()).isEqualTo(book.bookTitle());
             return found;
         });
+
+        trackClubForCleanup(createdClub, accessToken);
 
         step("Сверяем сохранённые данные с заполненной формой", () -> {
             assertThat(createdClub.bookAuthors()).isEqualTo(book.bookAuthors());
@@ -125,7 +122,7 @@ public class ClubTests extends BaseUiTest {
     @Description("При попытке выхода владелец видит ошибку и остаётся участником клуба.")
     @Severity(SeverityLevel.CRITICAL)
     @DisplayName("[UI] Владелец не может покинуть свой клуб")
-    public void cantLeaveClubAsAdminTest() {
+    public void cantLeaveClubAsOwnerTest() {
         clubPage.openPageById(createdClub.id())
                 .checkClubTitle(createdClub.bookTitle())
                 .pressLeaveClubButton()

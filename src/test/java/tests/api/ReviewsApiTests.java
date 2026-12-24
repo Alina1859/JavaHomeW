@@ -1,21 +1,24 @@
-package tests;
+package tests.api;
 
 import helpers.BaseApiTest;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import models.reviews.CreateReviewBodyModel;
+import models.login.LoginBodyModel;
+import models.registration.RegistrationBodyModel;
+import models.reviews.ReviewModel;
 import models.reviews.UpdateReviewAssessmentBodyModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import static helpers.TestData.TEST_PASSWORD;
 import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Feature("Отзывы")
-public class ReviewsTests extends BaseApiTest {
+public class ReviewsApiTests extends BaseApiTest {
 
     @Test
     @Tag(CREATE_CLUB)
@@ -23,12 +26,7 @@ public class ReviewsTests extends BaseApiTest {
     @Description("POST /clubs/reviews/ возвращает 201. При повторном запросе клуба виден созданный отзыв.")
     @Severity(SeverityLevel.CRITICAL)
     public void createReviewTest() {
-        var request = new CreateReviewBodyModel(
-                createdClub.id(),
-                "Особенно понравилась первая глава.",
-                5,
-                42
-        );
+        var request = data.reviewForClub(createdClub.id());
 
         var review = api.reviews.createReview(accessToken, request);
 
@@ -59,12 +57,7 @@ public class ReviewsTests extends BaseApiTest {
     @Description("GET /api/v1/clubs/reviews/{id}/ возвращает 200 и все данные созданного отзыва.")
     @Severity(SeverityLevel.CRITICAL)
     public void getReviewByIdTest() {
-        var request = new CreateReviewBodyModel(
-                createdClub.id(),
-                "Особенно понравилась первая глава.",
-                5,
-                42
-        );
+        var request = data.reviewForClub(createdClub.id());
         var created = api.reviews.createReview(accessToken, request);
 
         var received = api.reviews.getReview(created.id());
@@ -95,12 +88,7 @@ public class ReviewsTests extends BaseApiTest {
             + "Повторный GET подтверждает сохранение изменений.")
     @Severity(SeverityLevel.CRITICAL)
     public void updateReviewAssessmentTest() {
-        var request = new CreateReviewBodyModel(
-                createdClub.id(),
-                "Особенно понравилась первая глава.",
-                5,
-                42
-        );
+        var request = data.reviewForClub(createdClub.id());
         var original = api.reviews.createReview(accessToken, request);
         var patch = new UpdateReviewAssessmentBodyModel(4);
 
@@ -108,7 +96,9 @@ public class ReviewsTests extends BaseApiTest {
 
         step("Проверяем изменение оценки и неизменность остальных данных отзыва", () -> {
             assertThat(original.assessment()).isEqualTo(request.assessment());
-            assertThat(updated.assessment()).isEqualTo(patch.assessment());
+            assertThat(updated.assessment())
+                    .isEqualTo(patch.assessment())
+                    .isNotEqualTo(original.assessment());
             assertThat(updated).usingRecursiveComparison()
                     .ignoringFields("assessment", "modified")
                     .isEqualTo(original);
@@ -118,6 +108,65 @@ public class ReviewsTests extends BaseApiTest {
 
         step("Проверяем, что GET возвращает обновлённый отзыв", () -> {
             assertThat(saved).isEqualTo(updated);
+        });
+    }
+
+    @Test
+    @Tag(CREATE_CLUB)
+    @DisplayName("[API] Автор удаляет свой отзыв")
+    @Description("После DELETE отзыв недоступен по ID и исчезает из списка отзывов клуба.")
+    @Severity(SeverityLevel.CRITICAL)
+    public void deleteReviewTest() {
+        var review = createTestReview();
+
+        api.reviews.deleteReview(accessToken, review.id());
+        api.reviews.checkReviewNotFound(review.id());
+
+        var club = api.clubs.getClub(createdClub.id());
+        step("Проверяем, что в клубе больше нет отзывов", () -> {
+            assertThat(club.reviews()).isEmpty();
+        });
+    }
+
+    @Test
+    @Tag(CREATE_CLUB)
+    @DisplayName("[API] Другой участник клуба не может удалить чужой отзыв")
+    @Description("Участник того же клуба получает отказ при удалении чужого отзыва. Данные отзыва сохраняются.")
+    @Severity(SeverityLevel.CRITICAL)
+    public void deleteAnotherUserReviewTest() {
+        var review = createTestReview();
+        String member = data.username();
+        api.users.register(new RegistrationBodyModel(member, TEST_PASSWORD));
+        String memberToken = api.auth.login(new LoginBodyModel(member, TEST_PASSWORD)).access();
+        api.clubs.joinClub(memberToken, createdClub.id());
+
+        api.reviews.checkDeleteForbidden(memberToken, review.id());
+
+        checkReviewUnchanged(review);
+    }
+
+    @Test
+    @Tag(CREATE_CLUB)
+    @DisplayName("[API] Нельзя удалить отзыв без авторизации")
+    @Description("DELETE без токена возвращает 401. Отзыв остаётся доступен без изменений.")
+    @Severity(SeverityLevel.CRITICAL)
+    public void deleteReviewWithoutAuthTest() {
+        var review = createTestReview();
+
+        api.reviews.checkDeleteUnauthorized(review.id());
+
+        checkReviewUnchanged(review);
+    }
+
+    private ReviewModel createTestReview() {
+        var request = data.reviewForClub(createdClub.id());
+        return api.reviews.createReview(accessToken, request);
+    }
+
+    private void checkReviewUnchanged(ReviewModel original) {
+        var saved = api.reviews.getReview(original.id());
+        step("Проверяем, что после отказа отзыв сохранился без изменений", () -> {
+            assertThat(saved).isEqualTo(original);
         });
     }
 }

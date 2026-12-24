@@ -1,5 +1,7 @@
 package pages;
 
+import api.Routes;
+import com.codeborne.selenide.SelenideElement;
 import io.qameta.allure.Step;
 
 import static com.codeborne.selenide.Condition.exactText;
@@ -9,31 +11,40 @@ import static helpers.TestData.TEST_PASSWORD;
 
 public class AuthPage extends BasePage {
 
+    private final SelenideElement
+            usernameInput = $("[data-testid=username-input]"),
+            passwordInput = $("[data-testid=password-input]"),
+            confirmPasswordInput = $("[data-testid=confirm-password-input]"),
+            signUpButton = $("[data-testid=signup-button]"),
+            signInButton = $("[data-testid=submit-button]"),
+            profileLink = $("[data-testid=profile-link]"),
+            profileUsername = $(".profile-view .info-item .value");
+
     @Step("[UI] Регистрируем пользователя {username}")
     public AuthPage register(String username) {
-        open("/signup");
+        open(Routes.Ui.SIGN_UP);
         fillCredentials(username);
-        $("[data-testid=confirm-password-input]").setValue(TEST_PASSWORD);
-        $("[data-testid=signup-button]").click();
+        confirmPasswordInput.setValue(TEST_PASSWORD);
+        signUpButton.click();
         return this;
     }
 
     @Step("[UI] Входим под логином {username}")
     public AuthPage login(String username) {
-        open("/signin");
+        open(Routes.Ui.SIGN_IN);
         fillCredentials(username);
-        $("[data-testid=submit-button]").click();
+        signInButton.click();
         return this;
     }
 
     private void fillCredentials(String username) {
-        $("[data-testid=username-input]").setValue(username);
-        $("[data-testid=password-input]").setValue(TEST_PASSWORD);
+        usernameInput.setValue(username);
+        passwordInput.setValue(TEST_PASSWORD);
     }
 
     @Step("[UI] Проверяем логин в профиле")
     public void checkProfile(String username) {
-        $("[data-testid=profile-link]").click();
-        $(".profile-view .info-item .value").shouldHave(exactText(username));
+        profileLink.click();
+        profileUsername.shouldHave(exactText(username));
     }
 }
