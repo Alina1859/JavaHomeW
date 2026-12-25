@@ -5,6 +5,12 @@ plugins {
 group = 'org.example'
 version = '1.0-SNAPSHOT'
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
 repositories {
     mavenCentral()
 }
@@ -29,7 +35,9 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    systemProperties(System.getProperties())
+    systemProperties(System.getProperties().subMap(
+            ['env', 'baseUrl', 'browser', 'browserVersion', 'remote', 'remoteUrl']
+    ))
 
     // ./gradlew test -PbaseUrl=https://github.com -Pbrowser=FIREFOX
     if (project.hasProperty('baseUrl')) systemProperty 'baseUrl', project.baseUrl
