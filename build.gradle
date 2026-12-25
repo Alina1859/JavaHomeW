@@ -54,7 +54,6 @@ tasks.withType(Test).configureEach {
             systemProperty key, value.get()
         }
     }
-    // Состояние учебного API меняется независимо от исходников.
     outputs.upToDateWhen { false }
 
     testLogging {
