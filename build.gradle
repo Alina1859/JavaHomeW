@@ -35,11 +35,5 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    systemProperties(System.getProperties().subMap(
-            ['env', 'baseUrl', 'browser', 'browserVersion', 'remote', 'remoteUrl']
-    ))
-
-    // ./gradlew test -PbaseUrl=https://github.com -Pbrowser=FIREFOX
-    if (project.hasProperty('baseUrl')) systemProperty 'baseUrl', project.baseUrl
-    if (project.hasProperty('browser')) systemProperty 'browser', project.browser
+    systemProperty 'env', System.getProperty('env', 'local')
 }
